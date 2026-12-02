@@ -1,0 +1,68 @@
+# Data & large artifacts (not committed by default)
+data/raw/
+data/interim/
+data/processed/audio/
+data/external/
+outputs/audio/
+outputs/tts_final/
+backups/
+
+# Audio files anywhere
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+*.aac
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Cache / temp
+.cache/
+.tmp/
+.libs/
+
+# Personal / consent data (never commit)
+reports/**/consent*
+reports/**/oral_consent*
+reports/**/*consent*.md
+data/raw/recordings/
+data/processed/human_work/audio/
+# Archived duplicate splits (local only)
+data/processed/splits_archived_%
+
+# Training / model artifacts (never commit)
+checkpoints/
+models/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# Logs / temp
+*.log
+tmp_*
+temp/
+
+# Keep lightweight reproducibility artifacts:
+# metadata.csv, train.csv, validation.csv, test.csv, licenses_manifest.csv,
+# NOTICE.md, licenses_verified.yaml, configs, reports (committed, minus personal data)

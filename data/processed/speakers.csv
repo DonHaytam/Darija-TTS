@@ -1,0 +1,8 @@
+﻿speaker_id,gender,age_range,dialect_region,language,voice_type,speech_style,recording_environment,microphone,sample_rate,consent_status,consent_type,consent_evidence,consent_reference,consent_date,recorded_by,consent_notes,withdrawal_date,consent_scope,can_publish,can_commercialize,anonymize,num_utterances,total_duration,notes
+doda_f1,,,,ary,,,,,,unknown,,,,,,,,,,,,727,1597.0,
+doda_m3,,,,ary,,,,,,unknown,,,,,,,,,,,,474,1213.82,
+doda_f2,,,,ary,,,,,,unknown,,,,,,,,,,,,365,717.56,
+doda_m1,,,,ary,,,,,,unknown,,,,,,,,,,,,1741,4372.39,
+doda_m2,,,,ary,,,,,,unknown,,,,,,,,,,,,1135,2714.41,
+doda_f3,,,,ary,,,,,,unknown,,,,,,,,,,,,522,1196.96,
+doda_f4,,,,ary,,,,,,unknown,,,,,,,,,,,,302,371.85,

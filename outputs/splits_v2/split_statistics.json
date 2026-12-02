@@ -1,0 +1,111 @@
+{
+  "strategy": "v1 identified-speaker split preserved; remaining groups assigned per source proportionally to remaining split deficits",
+  "ratios_target": {
+    "train": 0.8,
+    "validation": 0.1,
+    "test": 0.1
+  },
+  "deficit_proportions": {
+    "train": 0.832355,
+    "validation": 0.076449,
+    "test": 0.091196
+  },
+  "total_duration_hours": 35.0254,
+  "splits": {
+    "train": {
+      "samples": 33560,
+      "hours": 28.0335,
+      "sources": {
+        "anassdabaghi_tts_darija": 18916,
+        "kandir_darija_tts_clean": 11981,
+        "doda_audio": 2546,
+        "dvoice_darija": 117
+      },
+      "speakers": {
+        "unknown": 31014,
+        "doda_m1": 1733,
+        "doda_f3": 512,
+        "doda_f4": 301
+      },
+      "speaker_groups": 12116,
+      "quality": {
+        "excellent": 33495,
+        "good": 65
+      }
+    },
+    "validation": {
+      "samples": 5081,
+      "hours": 3.5045,
+      "sources": {
+        "anassdabaghi_tts_darija": 1782,
+        "kandir_darija_tts_clean": 1691,
+        "doda_audio": 1589,
+        "dvoice_darija": 19
+      },
+      "speakers": {
+        "unknown": 3492,
+        "doda_m2": 1127,
+        "doda_m3": 462
+      },
+      "speaker_groups": 1716,
+      "quality": {
+        "excellent": 5071,
+        "good": 10
+      }
+    },
+    "test": {
+      "samples": 5081,
+      "hours": 3.4875,
+      "sources": {
+        "anassdabaghi_tts_darija": 2083,
+        "kandir_darija_tts_clean": 1961,
+        "doda_audio": 1015,
+        "dvoice_darija": 22
+      },
+      "speakers": {
+        "unknown": 4066,
+        "doda_f1": 718,
+        "doda_f2": 297
+      },
+      "speaker_groups": 1991,
+      "quality": {
+        "excellent": 5065,
+        "good": 16
+      }
+    }
+  },
+  "checks": {
+    "sample_overlap": 0,
+    "speaker_group_overlap": 0,
+    "known_speaker_overlap": 0,
+    "audio_sha256_overlap": 0,
+    "text_hash_overlap": 0,
+    "total_samples": 43722,
+    "assigned_samples": 43722,
+    "v1_speaker_assignment": {
+      "train": [
+        "doda_f3",
+        "doda_f4",
+        "doda_m1"
+      ],
+      "validation": [
+        "doda_m2",
+        "doda_m3"
+      ],
+      "test": [
+        "doda_f1",
+        "doda_f2"
+      ]
+    },
+    "known_speaker_split_preserved": {
+      "doda_f1": "test",
+      "doda_f2": "test",
+      "doda_f3": "train",
+      "doda_f4": "train",
+      "doda_m1": "train",
+      "doda_m2": "validation",
+      "doda_m3": "validation"
+    }
+  },
+  "unknown_speaker_policy": "Les locuteurs non identifies sont repartis au niveau groupe (video YouTube pour anassdabaghi, clip pour KandirResearch, echantillon pour dvoice). L'absence d'identite de locuteur ne permet pas de garantir une separation stricte par locuteur pour ces donnees."
+}

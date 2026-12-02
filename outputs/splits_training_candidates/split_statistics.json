@@ -1,0 +1,11 @@
+{
+  "strategy": "deterministic_shuffle_from_technical_candidates",
+  "random_seed": 42,
+  "source_of_splits": "outputs/tts_training_candidates/metadata.csv",
+  "splits": {
+    "train": 34977,
+    "validation": 4372,
+    "test": 4373
+  },
+  "total_eligible": 43722
+}

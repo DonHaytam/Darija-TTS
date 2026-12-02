@@ -1,0 +1,404 @@
+# ============================================================================
+# Registre des sources autorisées.
+#
+# RÈGLE : aucun échantillon n'est intégré au dataset tant que
+#   - la licence n'a pas été validée dans `configs/licenses_verified.yaml`
+#     (status: confirmed) ;
+#   - la provenance exacte est enregistrée (source_url + fichier + ligne).
+#
+# Les valeurs `license` ci-dessous ont été **contrôlées automatiquement** le
+# 2026-11-15 par `python -m darija_tts.cli verify-licenses` :
+#   * `api_license`  : licence lue sur l'API officielle (Hugging Face,
+#     Zenodo, GitHub) — c'est la source de vérité quand elle existe ;
+#   * `gated`         : accès conditionnel (compte + acceptation des
+#     conditions) — il faut s'inscrire avant de pouvoir télécharger.
+# Les sources dont le contrôle automatique est resté « not_found » ou
+# « ambiguous » doivent être vérifiées à la main (voir reports/).
+# ============================================================================
+
+sources:
+  # -------------------------------------------------------------------------
+  # A. DATASETS PUBLICS (audio + transcription)
+  # -------------------------------------------------------------------------
+  - id: doda_audio
+    name: "AtlasIA DODa audio dataset"
+    kind: "public_dataset"
+    url: "https://huggingface.co/datasets/atlasia/DODa-audio-dataset"
+    access: "huggingface"
+    hf_id: "atlasia/DODa-audio-dataset"
+    approx_size: "12743 utterances audio+texte (latin + arabe + anglais)"
+    license: "MIT"
+    api_license: "mit"
+    gated: true
+    access_requires: "compte Hugging Face + acceptation des conditions du dataset"
+    license_url: "https://huggingface.co/datasets/atlasia/DODa-audio-dataset"
+    redistribution_ok: true
+    commercial_ok: true
+    attribution_required: true
+    status: "to_verify"
+    notes: >
+      Corpus de phrases darija en contexte, avec transcription en trois
+      systèmes d'écriture. L'API officielle annonce la licence MIT.
+      ATTENTION : le dataset est « gated » (compte HF + acceptation des
+      conditions obligatoire).
+    caveats:
+      - "Audio synthétisé ou voix lues ? À vérifier : impact direct sur la qualité TTS."
+
+  - id: wiki_darija_audio
+    name: "AtlasIA Moroccan Darija Wiki Audio"
+    kind: "public_dataset"
+    url: "https://huggingface.co/datasets/atlasia/Moroccan-Darija-Wiki-Audio-Dataset"
+    access: "huggingface"
+    hf_id: "atlasia/Moroccan-Darija-Wiki-Audio-Dataset"
+    approx_size: "551 samples"
+    license: "CC-BY-SA-4.0"
+    api_license: "cc-by-4.0"
+    gated: true
+    access_requires: "compte Hugging Face + acceptation des conditions du dataset"
+    license_url: "https://huggingface.co/datasets/atlasia/Moroccan-Darija-Wiki-Audio-Dataset"
+    redistribution_ok: true
+    commercial_ok: true
+    attribution_required: true
+    status: "to_verify"
+    notes: >
+      Contradiction à trancher : l'API annonce cc-by-4.0, la page de
+      présentation annonce « CC BY-SA 4.0 ». On retient la version la plus
+      restrictive (share-alike) tant que ce n'est pas tranché.
+    caveats:
+      - "Style encyclopédique, peu conversationnel."
+      - "Gated : téléchargement soumis à conditions."
+
+  - id: wiki_darija_audio_segmented
+    name: "Segmented Moroccan Darija Wiki Audio (Whisper-aligned)"
+    kind: "public_dataset"
+    url: "https://huggingface.co/datasets/anaszil/Segmented-Moroccan-Darija-Wiki-Audio-Dataset"
+    access: "huggingface"
+    hf_id: "anaszil/Segmented-Moroccan-Darija-Wiki-Audio-Dataset"
+    approx_size: "version nettoyée et segmentée"
+    license: "unknown"
+    license_url: ""
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: true
+    status: "to_verify"
+    notes: "Utilisable comme contrôle croisé (alignement Whisper) plutôt que comme source principale."
+
+  - id: dvoice
+    name: "Dvoice (SI2M / AIOX) - Darija ASR"
+    kind: "public_dataset"
+    url: "https://www.datacentricai.org/neurips21/papers/42_CameraReady_Dialectal_Voice___An_Open_Source_Voice_Dataset_and_Automatic_Speech_Recognition_model_for_Moroccan_Arabic_dialectal(1).pdf"
+    access: "manual"
+    approx_size: "2392 train / 600 test, audio 2-6 s"
+    license: "unknown"
+    license_url: ""
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: true
+    status: "to_verify"
+    notes: "Référence historique pour l'ASR darija (NeurIPS 2021 Datasets & Benchmarks)."
+    caveats:
+      - "Accès / redistribution non garantis : à négocier ou demander une copie."
+
+  - id: casablanca
+    name: "Casablanca (UBC-NLP) - Arabic dialects ASR"
+    kind: "public_dataset"
+    url: "https://huggingface.co/datasets/UBC-NLP/Casablanca"
+    access: "huggingface"
+    hf_id: "UBC-NLP/Casablanca"
+    approx_size: "48 h, 8 dialectes dont Moroccan, 717 episodes TV"
+    license: "CC-BY-NC-ND-4.0"
+    api_license: "cc-by-nc-nd-4.0"
+    gated: false
+    license_url: "https://huggingface.co/datasets/UBC-NLP/Casablanca"
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: true
+    status: "to_verify"
+    notes: >
+      Licence officielle lue par API : cc-by-nc-nd-4.0. Fournit des URLs
+      YouTube (pas les audios) à cause des droits.
+    caveats:
+      - "NON commercial, NO derivatives : vérifier si le slicing pour l'entraînement est permis."
+      - "Extraction YouTube = zone grise juridique : ne l'utiliser qu'après avis juridique."
+
+  - id: mdc_moroccan_asr
+    name: "Mozilla Data Collective - Moroccan Arabic ASR dataset"
+    kind: "public_dataset"
+    url: "https://mozilladatacollective.com/organization/cmpzloah3008rnv07ucex0o5u"
+    access: "registration"
+    approx_size: "180 h (annoncé), ary, MP3/TSV"
+    license: "CC-BY-NC-SA-4.0"
+    license_url: "https://mozilladatacollective.com/organization/cmpzloah3008rnv07ucex0o5u"
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: true
+    status: "to_verify"
+    notes: >
+      La page mentionne « CC BY-NC-SA 4.0 » et des restrictions non
+      commerciales : à lire attentivement avant tout usage.
+
+  - id: common_voice_ary
+    name: "Mozilla Common Voice - Moroccan Arabic"
+    kind: "public_dataset"
+    url: "https://commonvoice.mozilla.org/"
+    access: "manual"
+    approx_size: "à déterminer"
+    license: "CC0-1.0"
+    license_url: "https://commonvoice.mozilla.org/datasets"
+    redistribution_ok: true
+    commercial_ok: true
+    attribution_required: false
+    status: "to_verify"
+    notes: >
+      CC0 = excellent pour la redistribution et le commerce, mais chaque
+      phrase est lue par plusieurs locuteurs : attention à la déduplication
+      inter-sources (une même phrase de CV peut apparaître ailleurs).
+    caveats:
+      - "Qualité audio très variable, beaucoup de filtrage nécessaire."
+      - "La page n'expose pas la licence en clair : à confirmer sur la fiche de téléchargement."
+
+  - id: massive_ar_ma
+    name: "MASSIVE - Mozilla (ar-MA)"
+    kind: "public_dataset"
+    url: "https://blog.mozilla.org/en/inside-mozilla/introducing-massive/"
+    access: "manual"
+    approx_size: "~115 h, 19 498+ utterances"
+    license: "CC-BY-4.0"
+    license_url: "https://blog.mozilla.org/en/inside-mozilla/introducing-massive/"
+    redistribution_ok: true
+    commercial_ok: true
+    attribution_required: true
+    status: "to_verify"
+    notes: >
+      Grand corpus multimodal (texte+audio+alignement) en darija marocaine.
+      Le dépôt GitHub historique n'est plus accessible : vérifier la licence
+      sur la page officielle de distribution.
+    caveats:
+      - "Texte TRADUIT depuis l'anglais : style non naturel pour la darija. À utiliser avec prudence (surtout pour l'alignement, pas comme texte TTS de référence)."
+
+  - id: morpheme
+    name: "MORPHEME (PostPhumus) - Moroccan Darija phoneme ASR"
+    kind: "public_dataset"
+    url: "https://github.com/bootphon/bootphon"
+    access: "manual"
+    approx_size: "phonème-level, non public ou via demande"
+    license: "unknown"
+    license_url: ""
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: true
+    status: "to_verify"
+    notes: "Utile comme contrôle croisé phonémique, pas comme source TTS."
+
+  - id: mder_ma
+    name: "MDER-MA - Multimodal Emotion Recognition for Moroccan Arabic"
+    kind: "public_dataset"
+    url: "https://data.mendeley.com/datasets/yzsw3ff6rn/1"
+    access: "manual"
+    approx_size: "1322 audios, 4 émotions, multi-région"
+    license: "CC-BY-4.0"
+    license_url: "https://data.mendeley.com/datasets/yzsw3ff6rn/1"
+    redistribution_ok: true
+    commercial_ok: true
+    attribution_required: true
+    status: "to_verify"
+    notes: >
+      Licence « CC BY 4.0 » lue sur la page Mendeley. Intéressant pour la
+      DIVERSITÉ : émotions, régions, code-switching FR.
+
+  - id: mdvc
+    name: "MDVC corpus - Moroccan Darija speech recognition"
+    kind: "public_dataset"
+    url: "https://zenodo.org/records/14890886"
+    access: "manual"
+    approx_size: "corpus complet, ~118 MB"
+    license: "CC-BY-4.0"
+    api_license: "cc-by-4.0"
+    license_url: "https://zenodo.org/records/14890886"
+    redistribution_ok: true
+    commercial_ok: true
+    attribution_required: true
+    status: "to_verify"
+    notes: "Source audio à segmentation fine ; descriptions et transcriptions incluses."
+
+  - id: vish_darija_tts
+    name: "VISH-DARIJA-TTS (données synthétiques)"
+    kind: "synthetic"
+    url: "https://www.sciencedirect.com/science/article/pii/S2352340926006359"
+    access: "manual"
+    approx_size: "synthétique, scenario-based"
+    license: "to_verify"
+    license_url: ""
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: true
+    status: "to_verify"
+    notes: "Données 100% synthétiques (TTS). À traiter comme synthetic_tts, jamais comme humain."
+
+  - id: dvoice_darija
+    name: "Dvoice (Darija ASR) - miroir HF, segments originaux"
+    kind: "public_dataset"
+    url: "https://huggingface.co/datasets/makiour/dvoice-Darija"
+    access: "huggingface"
+    hf_id: "makiour/dvoice-Darija"
+    approx_size: "1891 segments originaux (sur 9080 lignes de transcriptions, 83 % de copies augmentées)"
+    license: "unknown"
+    license_url: "https://huggingface.co/datasets/makiour/dvoice-Darija"
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: true
+    status: "to_verify"
+    notes: >
+      Corpus Dvoice (SI2M / AIOX, NeurIPS 2021) : lecture de phrases en darija
+      par des locuteurs marocains, 2-6 s par segment. Le miroir HF aplatit
+      les noms de fichiers (UUID) : les copies AUGMENTÉES (speed_perturbation,
+      clipping, augmentation_lobe, frequency_dropout, time_dropout) sont
+      identifiables par leur préfixe et ont été ÉCARTÉES à l'ingestion —
+      elles apprendraient au modèle une voix déformée.
+    caveats:
+      - "Aucun speaker_id : le split se fait au niveau utterance, pas par locuteur."
+      - "Licence non déclarée : usage recherche uniquement, export bloqué."
+
+  - id: adiren7_darija_stt
+    name: "adiren7/darija_speech_to_text (conversationnel)"
+    kind: "public_dataset"
+    url: "https://huggingface.co/datasets/adiren7/darija_speech_to_text"
+    access: "huggingface"
+    hf_id: "adiren7/darija_speech_to_text"
+    approx_size: "5401 segments de 30 s, ~45 h, 2 locuteurs avec recouvrement"
+    license: "Apache-2.0"
+    license_url: "https://huggingface.co/datasets/adiren7/darija_speech_to_text"
+    redistribution_ok: true
+    commercial_ok: true
+    attribution_required: true
+    status: "to_verify"
+    notes: >
+      Corpus de PAROLE CONVERSATIONNELLE en darija (segments de 30 s,
+      2 locuteurs, 62 % de recouvrement). N'est PAS un corpus TTS : chaque
+      segment porte `tts_ready=false` (via les métadonnées de
+      EtMmohammedHafsati : num_speakers, overlap_ratio, asr_usability_score).
+      Ses TRANSCRIPTIONS sont en revanche une excellente banque de darija
+      naturelle pour les prompts d'enregistrement.
+    caveats:
+      - "Reformater en utterances courtes mono-voix nécessite une diarisation (pyannote) non disponible sans jeton HF."
+
+  # -------------------------------------------------------------------------
+  # B. CORPUS TEXTE (web / crawl)
+  # -------------------------------------------------------------------------
+  - id: wiki_ary
+    name: "Wikipédia en darija (ary)"
+    kind: "web_text"
+    url: "https://ary.wikipedia.org"
+    access: "crawl"
+    license: "CC-BY-SA-4.0"
+    license_url: "https://creativecommons.org/licenses/by-sa/4.0/"
+    redistribution_ok: true
+    commercial_ok: true
+    attribution_required: true
+    status: "to_verify"
+    notes: "Volume important de darija écrite, phrases relatively courtes et correctes."
+
+  - id: goud_ma
+    name: "Goud.ma - news en darija"
+    kind: "web_text"
+    url: "https://goud.ma"
+    access: "crawl"
+    license: "to_verify"
+    license_url: ""
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: true
+    status: "to_verify"
+    notes: "Darija journalistique : registre et vocabulaire réels, mais licence à vérifier."
+
+  - id: fw_darija
+    name: "sawalni-ai/fw-darija (FineWeb2 ary_Arab)"
+    kind: "web_text"
+    url: "https://huggingface.co/datasets/sawalni-ai/fw-darija"
+    access: "huggingface"
+    hf_id: "sawalni-ai/fw-darija"
+    approx_size: "50M+ phrases filtrées ary_Arab"
+    license: "to_verify"
+    gated: true
+    access_requires: "compte Hugging Face + acceptation des conditions"
+    license_url: ""
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: true
+    status: "to_verify"
+    notes: "Excellent pour l'extraction de phrases chat/conversationnelle."
+
+  - id: atlaset
+    name: "AtlasIA Atlaset (texte darija 155M tokens)"
+    kind: "web_text"
+    url: "https://huggingface.co/datasets/atlasia/Atlaset"
+    access: "huggingface"
+    hf_id: "atlasia/Atlaset"
+    approx_size: "155M tokens"
+    license: "to_verify"
+    gated: true
+    access_requires: "compte Hugging Face + acceptation des conditions"
+    license_url: ""
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: true
+    status: "to_verify"
+
+  - id: mac_corpus
+    name: "MAC - Moroccan Arabic Corpus (tweets sentiment)"
+    kind: "web_text"
+    url: "https://hal.science/hal-03670346"
+    access: "manual"
+    approx_size: "18 000 tweets annotés"
+    license: "to_verify"
+    license_url: "https://hal.science/hal-03670346"
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: true
+    status: "to_verify"
+    notes: "Registre très informel (Twitter darija) : excellent pour de la darija NON littéraire."
+
+  - id: msmd_darija
+    name: "Moroccan Darija Speech Dataset (atlasIA / Kaggle)"
+    kind: "public_dataset"
+    url: "https://huggingface.co/datasets/atlasia/Moroccan-Darija-Voice-Dataset"
+    access: "huggingface"
+    hf_id: "atlasia/Moroccan-Darija-Voice-Dataset"
+    approx_size: "à déterminer"
+    license: "MIT"
+    license_url: ""
+    redistribution_ok: true
+    commercial_ok: true
+    attribution_required: true
+    status: "to_verify"
+    caveats:
+      - "MIT annoncé sur la carte : vérifier la cohérence avec la fiche HF."
+
+  # -------------------------------------------------------------------------
+  # C. ENREGISTREMENTS HUMAINS (interne)
+  # -------------------------------------------------------------------------
+  - id: studio_recordings
+    name: "Enregistrements internes - studio"
+    kind: "human_recording"
+    url: ""
+    access: "internal"
+    license: "consented"
+    license_url: ""
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: false
+    status: "active"
+    notes: "Consentement signé obligatoire avant traitement (voir docs/recording_protocol.md)."
+
+  - id: field_recordings
+    name: "Enregistrements internes - terrain / Everyday speech"
+    kind: "human_recording"
+    url: ""
+    access: "internal"
+    license: "consented"
+    license_url: ""
+    redistribution_ok: false
+    commercial_ok: false
+    attribution_required: false
+    status: "active"
+    notes: "Pour de la parole conversationnelle spontanée (mots de liaison, hésitations)."

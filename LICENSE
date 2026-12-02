@@ -1,0 +1,9 @@
+# License
+
+The source code in this repository is released under the MIT License.
+
+The datasets under data/ are governed by their own licenses (see
+configs/sources.yaml, configs/licenses_verified.yaml, and the per-row
+licenses_manifest.csv files). In particular, DODa audio is MIT (research
+scope), dvoice is CC0-1.0, and adiren7 is Apache-2.0. Human recordings
+require signed consent and are not redistributable without it.

@@ -1,0 +1,167 @@
+# VALIDATION HUMAINE DES LICENCES
+# Ce fichier fait foi : l'export du dataset TTS bloque toute source
+# dont le statut n'est pas « confirmed ».
+#
+# status : confirmed | rejected | pending
+# verified_by : nom du vérificateur
+# verified_at : date de vérification (ISO)
+# evidence : capture / PDF / lien vers la preuve
+verifications:
+  doda_audio:
+    status: pending
+    declared_license: MIT
+    license_url: https://huggingface.co/datasets/atlasia/DODa-audio-dataset
+    auto_check: match
+    auto_detected: MIT License
+    auto_checked_at: '2026-11-15T02:30:11+00:00'
+    auto_message: 'licence déclarée confirmée (MIT License, source : API) | ACCÈS CONDITIONNEL (gated)'
+    evidence: reports/license_evidence/doda_audio_auto.json
+  wiki_darija_audio:
+    status: pending
+    declared_license: CC-BY-SA-4.0
+    license_url: https://huggingface.co/datasets/atlasia/Moroccan-Darija-Wiki-Audio-Dataset
+    auto_check: ambiguous
+    auto_detected: CC BY 4.0
+    auto_checked_at: '2026-11-15T02:30:11+00:00'
+    auto_message: plusieurs licences mentionnées (cc-by-4.0, cc-by-sa-4.0) alors que le registre annonce
+      'CC-BY-SA-4.0' | ACCÈS CONDITIONNEL (gated)
+    evidence: reports/license_evidence/wiki_darija_audio_auto.json
+  wiki_darija_audio_segmented:
+    status: pending
+    declared_license: unknown
+    license_url: https://huggingface.co/datasets/anaszil/Segmented-Moroccan-Darija-Wiki-Audio-Dataset
+    auto_check: mismatch
+    auto_detected: CC BY-SA 4.0
+    auto_checked_at: '2026-11-15T02:30:12+00:00'
+    auto_message: 'licence non déclarée dans le registre : à déterminer manuellement'
+    evidence: reports/license_evidence/wiki_darija_audio_segmented_auto.json
+  dvoice:
+    status: pending
+    declared_license: unknown
+    license_url: https://www.datacentricai.org/neurips21/papers/42_CameraReady_Dialectal_Voice___An_Open_Source_Voice_Dataset_and_Automatic_Speech_Recognition_model_for_Moroccan_Arabic_dialectal(1).pdf
+    auto_check: not_found
+    auto_detected: ''
+    auto_checked_at: '2026-11-15T02:30:14+00:00'
+    auto_message: 'licence non déclarée dans le registre : à déterminer manuellement'
+    evidence: reports/license_evidence/dvoice_auto.json
+  casablanca:
+    status: pending
+    declared_license: CC-BY-NC-ND-4.0
+    license_url: https://huggingface.co/datasets/UBC-NLP/Casablanca
+    auto_check: match
+    auto_detected: CC BY-NC-ND 4.0
+    auto_checked_at: '2026-11-15T02:30:14+00:00'
+    auto_message: 'licence déclarée confirmée (CC BY-NC-ND 4.0, source : API)'
+    evidence: reports/license_evidence/casablanca_auto.json
+  mdc_moroccan_asr:
+    status: pending
+    declared_license: CC-BY-NC-SA-4.0
+    license_url: https://mozilladatacollective.com/organization/cmpzloah3008rnv07ucex0o5u
+    auto_check: ambiguous
+    auto_detected: CC BY-NC-SA 4.0
+    auto_checked_at: '2026-11-15T02:30:16+00:00'
+    auto_message: plusieurs licences mentionnées (cc-by-nc-sa-4.0, cc-by-sa-4.0) alors que le registre
+      annonce 'CC-BY-NC-SA-4.0'
+    evidence: reports/license_evidence/mdc_moroccan_asr_auto.json
+  common_voice_ary:
+    status: pending
+    declared_license: CC0-1.0
+    license_url: https://commonvoice.mozilla.org/datasets
+    auto_check: not_found
+    auto_detected: ''
+    auto_checked_at: '2026-11-15T02:30:16+00:00'
+    auto_message: 'aucune mention de licence exploitable (200, 200) : vérification manuelle obligatoire'
+    evidence: reports/license_evidence/common_voice_ary_auto.json
+  massive_ar_ma:
+    status: pending
+    declared_license: CC-BY-4.0
+    license_url: https://blog.mozilla.org/en/inside-mozilla/introducing-massive/
+    auto_check: not_found
+    auto_detected: ''
+    auto_checked_at: '2026-11-15T02:30:17+00:00'
+    auto_message: 'aucune mention de licence exploitable (404, 404) : vérification manuelle obligatoire'
+    evidence: reports/license_evidence/massive_ar_ma_auto.json
+  morpheme:
+    status: pending
+    declared_license: unknown
+    license_url: https://github.com/bootphon/bootphon
+    auto_check: not_found
+    auto_detected: ''
+    auto_checked_at: '2026-11-15T02:30:17+00:00'
+    auto_message: 'licence non déclarée dans le registre : à déterminer manuellement'
+    evidence: reports/license_evidence/morpheme_auto.json
+  mder_ma:
+    status: pending
+    declared_license: CC-BY-4.0
+    license_url: https://data.mendeley.com/datasets/yzsw3ff6rn/1
+    auto_check: match
+    auto_detected: CC BY 4.0
+    auto_checked_at: '2026-11-15T02:30:19+00:00'
+    auto_message: 'licence déclarée confirmée (CC BY 4.0, source : page)'
+    evidence: reports/license_evidence/mder_ma_auto.json
+  mdvc:
+    status: pending
+    declared_license: CC-BY-4.0
+    license_url: https://zenodo.org/records/14890886
+    auto_check: match
+    auto_detected: Creative Commons Attribution 4.0
+    auto_checked_at: '2026-11-15T02:30:20+00:00'
+    auto_message: 'licence déclarée confirmée (Creative Commons Attribution 4.0, source : API)'
+    evidence: reports/license_evidence/mdvc_auto.json
+  wiki_ary:
+    status: pending
+    declared_license: CC-BY-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-sa/4.0/
+    auto_check: ambiguous
+    auto_detected: CC BY-SA 4.0
+    auto_checked_at: '2026-11-15T02:30:21+00:00'
+    auto_message: plusieurs licences mentionnées (cc-by-4.0, cc-by-sa-4.0) alors que le registre annonce
+      'CC-BY-SA-4.0'
+    evidence: reports/license_evidence/wiki_ary_auto.json
+  goud_ma:
+    status: pending
+    declared_license: to_verify
+    license_url: https://goud.ma
+    auto_check: not_found
+    auto_detected: ''
+    auto_checked_at: '2026-11-15T02:30:21+00:00'
+    auto_message: 'licence non déclarée dans le registre : à déterminer manuellement'
+    evidence: reports/license_evidence/goud_ma_auto.json
+  fw_darija:
+    status: pending
+    declared_license: to_verify
+    license_url: https://huggingface.co/datasets/sawalni-ai/fw-darija
+    auto_check: not_found
+    auto_detected: ''
+    auto_checked_at: '2026-11-15T02:30:22+00:00'
+    auto_message: 'licence non déclarée dans le registre : à déterminer manuellement | ACCÈS CONDITIONNEL
+      (gated)'
+    evidence: reports/license_evidence/fw_darija_auto.json
+  atlaset:
+    status: pending
+    declared_license: to_verify
+    license_url: https://huggingface.co/datasets/atlasia/Atlaset
+    auto_check: not_found
+    auto_detected: ''
+    auto_checked_at: '2026-11-15T02:30:23+00:00'
+    auto_message: 'licence non déclarée dans le registre : à déterminer manuellement | ACCÈS CONDITIONNEL
+      (gated)'
+    evidence: reports/license_evidence/atlaset_auto.json
+  mac_corpus:
+    status: pending
+    declared_license: to_verify
+    license_url: https://hal.science/hal-03670346
+    auto_check: not_found
+    auto_detected: ''
+    auto_checked_at: '2026-11-15T02:30:24+00:00'
+    auto_message: 'licence non déclarée dans le registre : à déterminer manuellement'
+    evidence: reports/license_evidence/mac_corpus_auto.json
+  msmd_darija:
+    status: pending
+    declared_license: MIT
+    license_url: https://huggingface.co/datasets/atlasia/Moroccan-Darija-Voice-Dataset
+    auto_check: not_found
+    auto_detected: ''
+    auto_checked_at: '2026-11-15T02:30:25+00:00'
+    auto_message: 'aucune mention de licence exploitable (401, 401) : vérification manuelle obligatoire'
+    evidence: reports/license_evidence/msmd_darija_auto.json

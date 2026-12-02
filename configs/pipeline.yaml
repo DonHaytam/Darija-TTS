@@ -1,0 +1,325 @@
+# ============================================================================
+# Darija TTS Dataset - configuration principale
+# Toutes les valeurs sont surchargeables via --config sur la CLI.
+# ============================================================================
+
+paths:
+  root: "."                          # racine du projet
+  raw_recordings: "data/raw/recordings"
+  raw_public: "data/raw/public_datasets"
+  raw_web: "data/raw/web"
+  raw_synthetic: "data/raw/synthetic"
+  processed: "data/processed"
+  processed_audio: "data/processed/audio"
+  metadata: "data/processed/metadata.csv"
+  speakers: "data/processed/speakers.csv"
+  splits_dir: "outputs/splits"
+  reports: "reports"
+  final_export: "outputs/tts_final"
+
+# ---------------------------------------------------------------------------
+# Politique de transcription de la darija
+# ---------------------------------------------------------------------------
+normalization:
+  # Script canonique retenu pour text_normalized et text_tts : "arabic"
+  canonical_script: "arabic"
+  # Champs produits : text_original / text_normalized / text_tts / text_arabizi
+  keep_arabizi: true
+  # Supprimer les diacritiques (tashkeel) dans text_tts
+  strip_tashkeel_in_tts: true
+  # Unifier أ إ آ ٱ -> ا
+  unify_alef: true
+  # ى -> ي
+  unify_alif_maqsura: true
+  # ة -> ه  (la darija n'emploie pas la ta marbuta)
+  unify_ta_marbuta: true
+  # ؤ -> و, ئ -> ي
+  unify_hamza_on_line: true
+  # Supprimer le tatweel (ـ)
+  remove_tatweel: true
+  # Convertir les chiffres arabo-indiques en chiffres occidentaux
+  convert_digits: true
+  # Expansion des chiffres en mots dans text_tts (ex: "2024" -> "zomm inta lfatar")
+  expand_numbers_in_tts: true
+  # Remplacer les symboles par leur lecture
+  expand_symbols_in_tts: true
+  # Caractères de ponctuation terminaux conservés
+  keep_terminal_punctuation: true
+  # Jeu de lettres darija spécifiques (alphabet arabe "phonétique marocain")
+  darija_letters: "ڭڨڤڥݣگکڧ"
+  # Niveau de pliage pour la clé de déduplication :
+  #   light  = ponctuation + diacritiques + tatweel
+  #   medium = light + variantes de lettres
+  #   heavy  = medium + assimilation 3/9/gh/ch en darija
+  dedup_fold_level: "medium"
+  # Confiance minimale (0-1) pour qu'une conversion Arabizi->Arabe soit
+  # considérée comme fiable dans la clé de déduplication.
+  arabizi_conversion_min_confidence: 0.6
+
+# ---------------------------------------------------------------------------
+# Collecte web
+# ---------------------------------------------------------------------------
+web:
+  user_agent: "darija-tts-dataset/0.1 (research; contact: you@example.org)"
+  respect_robots: true
+  delay_seconds: 1.5
+  max_pages_per_domain: 200
+  # score minimal de darija (2 = un marqueur fort, ou deux faibles)
+  min_darija_score: 2
+  allow_domains:
+    - "ary.wikipedia.org"
+    - "fr.wikipedia.org"
+    - "goud.ma"
+    - "www.goud.ma"
+    - "ar.lema.net"
+  deny_domains: []
+  # sitemaps (énumération recommandée : plus complet et plus respectueux
+  # que le suivi de liens)
+  sitemaps:
+    goud_ma: "https://www.goud.ma/sitemap_index.xml"
+    wiki_ary: "https://ary.wikipedia.org/w/api.php?action=query&list=allpages&aplimit=max&format=json"
+  min_chars: 25
+  max_chars: 220
+  min_words: 4
+  max_words: 40
+  # Détection de phrases en darija vs arabe standard vs français
+  darija_markers:
+    - "شنو"     # chno
+    - "واش"
+    - "كيفاش"
+    - "علاش"
+    - "فين"
+    - "ماشي"
+    - "بزاف"
+    - "دابا"
+    - "غادي"
+    - "كنت"
+    - "دخلت"
+    - "كي/"
+    - "خا"
+    - "واخا"
+    - "صافي"
+    - "الحين"
+    - "شوية"
+    - "كت"
+    - "هاد"
+    - "تاع"
+    - "عل"
+    - "ديال"
+    - "باش"
+    - "ماش"
+  stop_phrases:
+    - "cookie"
+    - "javascript"
+    - "toggle"
+    - "navigation"
+    - "connexion"
+    - "inscription"
+    - "recherche"
+    - "publicité"
+
+# ---------------------------------------------------------------------------
+# Qualité audio
+# ---------------------------------------------------------------------------
+audio:
+  # 16 kHz : fréquence native des corpus publics (Dvoice, adiren7) — on
+  # n'upsample pas (cela n'ajouterait aucune information). Si le modèle TTS
+  # cible 22 050 Hz, le ré-échantillonnage se fait à l'entraînement.
+  target_sample_rate: 16000
+  target_channels: 1
+  target_format: "wav"
+  target_bit_depth: 16
+  # Normalisation de loudness (cible LUFS approx, normalisation RMS de repli)
+  target_rms_dbfs: -20.0
+  peak_ceiling_dbfs: -1.0
+  apply_loudness_normalization: true
+  trim_leading_trailing_silence: true
+  silence_trim_dbfs: -40.0
+  min_duration: 0.6
+  max_duration: 20.0
+  # seuils de contrôle
+  min_rms_dbfs: -34.0
+  max_rms_dbfs: -8.0
+  max_clipping_ratio: 0.005
+  max_silence_ratio: 0.45
+  min_snr_db: 12.0
+  max_dc_offset: 0.02
+
+# ---------------------------------------------------------------------------
+# Alignement texte / audio
+# ---------------------------------------------------------------------------
+alignment:
+  # durée attendue (s) = chars / chars_per_second, avec bornes
+  chars_per_second: 4.2
+  min_chars_per_second: 1.8
+  max_chars_per_second: 12.0
+  # tolérance sur la durée (ratio) au-delà de laquelle on signale
+  duration_tolerance: 0.45
+  # seuil de similarité Jaccard entre texte de référence et transcription ASR
+  asr_roundtrip_min_jaccard: 0.45
+  # détection de répétitions dans le texte
+  max_token_repetition: 3
+  # tolérances d'alignement mot à mot (secondes) pour l'alignement forcé
+  forced_alignment_window: 0.12
+  use_forced_aligner: false          # true si Montreal Forced Aligner dispo
+  forced_aligner_cmd: "mfa"
+
+# ---------------------------------------------------------------------------
+# Déduplication
+# ---------------------------------------------------------------------------
+dedup:
+  # similarité de phrases (Jaccard sur shingles 3-caractères)
+  fuzzy_threshold: 0.85
+  shingle_size: 3
+  minhash_perms: 128
+  band_size: 16
+  # très courtes phrases
+  short_text_ngram: 5
+  # audio identique (md5 du fichier) et empreinte spectrale
+  detect_identical_audio: true
+  detect_similar_audio: true
+  spectral_fingerprint_fft: 512
+  spectral_match_threshold: 0.97
+  # répétitions excessives d'une même phrase
+  max_phrase_occurrences: 5
+
+# ---------------------------------------------------------------------------
+# Split train / validation / test
+# ---------------------------------------------------------------------------
+splits:
+  strategy: "speaker_disjoint"      # speaker_disjoint | utterance_random | hybrid
+  train: 0.80
+  validation: 0.10
+  test: 0.10
+  # Nombre minimal de locuteurs par split (mode speaker_disjoint)
+  min_speakers_per_split: 2
+  # on ignore les locuteurs qui n'ont pas assez d'utterances
+  min_utterances_per_speaker: 5
+  # seuil de similarité inter-split (doit être dépassé = fuite)
+  leakage_similarity_threshold: 0.85
+  # En stratégie speaker_disjoint, le même prompt lu par des voix différentes
+  # est VOLONTAIRE (diversité vocale) : ce recouvrement de texte n'est donc
+  # pas considéré comme une fuite dure. Passer strict_text_leakage à true
+  # pour exiger des textes disjoints entre splits.
+  allow_text_overlap_across_speakers: true
+  strict_text_leakage: false
+
+# ---------------------------------------------------------------------------
+# Diversité
+# ---------------------------------------------------------------------------
+diversity:
+  min_speakers: 8
+  min_regions: 3
+  target_sentence_types:
+    - question
+    - statement
+    - negation
+    - command
+    - exclamation
+  professional_keywords:
+    - "facture"
+    - "contrat"
+    - "banque"
+    - "impôt"
+    - "taxe"
+    - "ordonnance"
+    - "médecin"
+    - "pharmacie"
+    - "hôpital"
+    - "école"
+    - "professeur"
+    - "entreprise"
+    - "patience"
+    - "rendez-vous"
+    - "dossier"
+    - "cahier"
+    - "stylo"
+    - "cuisine"
+    - "voiture"
+    - "train"
+    - "avion"
+  formal_markers:
+    - "madame"
+    - "monsieur"
+    - "veuillez"
+    - "s'il vous plaît"
+    - "merci"
+    - "excusez-moi"
+    - "je vous prie"
+  informal_markers:
+    - "أهلا"
+    - "واش"
+    - "واخا"
+    - "صافي"
+    - "بزاف"
+    - "ماشي"
+    - "خويا"
+    - "يالله"
+
+# ---------------------------------------------------------------------------
+# Export
+# ---------------------------------------------------------------------------
+export:
+  # un échantillon dont le locuteur n'a pas signé de consentement est
+  # exclu de l'export final (garde-fou juridique)
+  require_signed_consent: true
+  # statuts de consentement acceptés
+  accepted_consent_statuses:
+    - "signed"
+  # exclure les données synthétiques de l'export « production »
+  exclude_synthetic: false
+  # n'exporter que les locuteurs dont le consentement autorise la diffusion
+  require_publish_allowed: false
+  # un segment marqué tts_ready=false (conversationnel, recouvrement de
+  # parole, trop long) reste dans le corpus mais sort de l'export TTS
+  require_tts_ready: true
+  # durée maximale d'un utterance dans l'export TTS
+  max_utterance_duration: 15.0
+  # une source externe dont la licence n'a pas été validée humainement
+  # (configs/licenses_verified.yaml) est exclue de l'export
+  require_verified_license: false
+
+# ---------------------------------------------------------------------------
+# Contrôle humain
+# ---------------------------------------------------------------------------
+review:
+  queue_file: "reports/quality_report.csv"
+  decisions_file: "reports/review_decisions.csv"
+  # ce qui déclenche une revue humaine
+  triggers:
+    - "audio_without_text"
+    - "text_without_audio"
+    - "transcription_mismatch"
+    - "possible_repetition"
+    - "duration_outlier"
+    - "low_snr"
+    - "high_silence_ratio"
+    - "near_duplicate"
+    - "similar_across_splits"
+    - "arabizi_low_confidence"
+    - "mixed_script"
+
+
+# ---------------------------------------------------------------------------
+# Canonical pipeline stages (order matters)
+# ---------------------------------------------------------------------------
+stages:
+  - normalize
+  - process_audio
+  - transcribe
+  - align
+  - dedup
+  - filter
+  - splits
+  - reports
+  - export
+
+# ---------------------------------------------------------------------------
+# Safety
+# ---------------------------------------------------------------------------
+safety:
+  no_delete: true
+  preserve_backups: true
+  require_verified_license: false
+  require_signed_consent: true
+  require_tts_ready: true
