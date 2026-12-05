@@ -51,12 +51,9 @@ data/processed/splits_archived_%
 
 # Training / model artifacts (never commit)
 checkpoints/
-models/
-*.pt
 *.pth
 *.ckpt
 *.onnx
-*.safetensors
 
 # Logs / temp
 *.log
@@ -66,3 +63,13 @@ temp/
 # Keep lightweight reproducibility artifacts:
 # metadata.csv, train.csv, validation.csv, test.csv, licenses_manifest.csv,
 # NOTICE.md, licenses_verified.yaml, configs, reports (committed, minus personal data)
+
+# Model weights: only the approved checkpoints are tracked, through Git LFS (.gitattributes)
+models/**/pytorch_model.bin
+models/**/.cache/
+
+# Local-only folders (data, envs, generated reports)
+envs/
+reports/
+.pytest_cache/
+*.log
