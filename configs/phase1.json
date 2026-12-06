@@ -1,0 +1,57 @@
+{
+  "target_sample_rate": 16000,
+  "target_channels": 1,
+  "sources": {
+    "dvoice_darija_v1_1": {
+      "repo": "BrunoHays/DVOICEv1.1-Darija",
+      "name": "DVOICE Darija v1.1 (Dialectal Voice)",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "include": ["data/*", "metadata.csv"],
+      "has_speaker_ids": false,
+      "sides": [
+        {"group": "darija", "language": "ary", "dialect": "Moroccan Darija", "speaker_field": null}
+      ]
+    },
+    "tachelhiyt_darija": {
+      "repo": "NoureddineMOR/tachelhiyt-darija",
+      "name": "Tachelhiyt-Darija parallel speech corpus (ICNLSP 2025)",
+      "license": "MIT",
+      "license_url": "https://opensource.org/licenses/MIT",
+      "include": ["data/*.parquet"],
+      "has_speaker_ids": true,
+      "sides": [
+        {"group": "darija", "language": "ary", "dialect": "Moroccan Darija",
+         "audio": "darija_audio", "text": "darija_transcript", "speaker_field": "darija_speaker"},
+        {"group": "tachelhiyt", "language": "zgh", "dialect": "Tachelhiyt",
+         "audio": "tachelhit_audio", "text": "tachelhit_transcript", "speaker_field": "tachelhit_speaker"}
+      ]
+    },
+    "doda_audio": {
+      "repo": "atlasia/DODa-audio-dataset",
+      "name": "DODa Moroccan Darija speech (atlasIA)",
+      "license": "MIT",
+      "license_url": "https://opensource.org/licenses/MIT",
+      "include": ["data/*.parquet"],
+      "has_speaker_ids": false,
+      "speaker_ranges": [[0, 999, "doda-F1"], [1000, 1999, "doda-M3"], [2000, 2730, "doda-F2"],
+        [2731, 2800, "doda-M1"], [2801, 2999, "doda-M2"], [3000, 3999, "doda-M2"], [4000, 4999, "doda-M1"],
+        [5000, 5999, "doda-F3"], [6000, 6999, "doda-M1"], [7000, 7999, "doda-F4"], [8000, 8999, "doda-F1"],
+        [9000, 9999, "doda-M2"], [10000, 10999, "doda-M1"], [11000, 11999, "doda-M1"],
+        [12000, 12350, "doda-M2"], [12351, 12742, "doda-M1"]],
+      "sides": [
+        {"group": "darija", "language": "ary", "dialect": "Moroccan Darija",
+         "audio": "audio", "text": "darija_Arab_new", "speaker_field": null}
+      ]
+    }
+  },
+  "quality": {
+    "min_duration_s": 0.5,
+    "max_duration_s": 30.0,
+    "min_rms_dbfs": -60.0,
+    "max_clipping_ratio": 0.001,
+    "max_silence_ratio": 0.9,
+    "silence_threshold_linear": 0.001
+  },
+  "split": {"ratios": {"train": 0.8, "validation": 0.1, "test": 0.1}, "seed": 13}
+}

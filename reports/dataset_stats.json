@@ -1,0 +1,110 @@
+{
+  "generated_at_utc": "2026-12-05T02:08:20.504423+00:00",
+  "args": {
+    "config": "D:\\claudeProject\\tts_darija\\configs\\phase1.json",
+    "raw": "D:\\claudeProject\\tts_darija\\data\\raw",
+    "out": "D:\\claudeProject\\tts_darija\\data\\processed",
+    "report_dir": "D:\\claudeProject\\tts_darija\\reports",
+    "limit": 0
+  },
+  "groups": {
+    "darija": {
+      "rows_total": 4377,
+      "by_status": {
+        "pass": 4297,
+        "flagged": 55,
+        "rejected": 25
+      },
+      "rejection_and_flag_reasons": {
+        "no_letters": 16,
+        "duplicate_audio_of": 24,
+        "clipping": 39,
+        "placeholder_transcript": 1
+      },
+      "by_source": {
+        "dvoice_darija_v1_1": {
+          "rows": 2991,
+          "by_status": {
+            "pass": 2951,
+            "flagged": 16,
+            "rejected": 24
+          }
+        },
+        "tachelhiyt_darija": {
+          "rows": 1386,
+          "by_status": {
+            "pass": 1346,
+            "flagged": 39,
+            "rejected": 1
+          }
+        }
+      },
+      "by_split": {
+        "train": {
+          "rows": 1106,
+          "hours": 0.829,
+          "speakers": 13
+        },
+        "validation": {
+          "rows": 135,
+          "hours": 0.107,
+          "speakers": 5
+        },
+        "test": {
+          "rows": 144,
+          "hours": 0.095,
+          "speakers": 7
+        },
+        "unassigned": {
+          "rows": 2967,
+          "hours": 3.315,
+          "speakers": 0
+        }
+      },
+      "hours_kept": 4.346,
+      "duplicate_transcripts_among_kept": 1421
+    },
+    "tachelhiyt": {
+      "rows_total": 1386,
+      "by_status": {
+        "pass": 1127,
+        "flagged": 78,
+        "rejected": 181
+      },
+      "rejection_and_flag_reasons": {
+        "clipping": 78,
+        "placeholder_transcript": 1,
+        "duplicate_audio_of": 180
+      },
+      "by_source": {
+        "tachelhiyt_darija": {
+          "rows": 1386,
+          "by_status": {
+            "pass": 1127,
+            "flagged": 78,
+            "rejected": 181
+          }
+        }
+      },
+      "by_split": {
+        "train": {
+          "rows": 967,
+          "hours": 0.821,
+          "speakers": 13
+        },
+        "validation": {
+          "rows": 123,
+          "hours": 0.108,
+          "speakers": 6
+        },
+        "test": {
+          "rows": 115,
+          "hours": 0.086,
+          "speakers": 6
+        }
+      },
+      "hours_kept": 1.016,
+      "duplicate_transcripts_among_kept": 875
+    }
+  }
+}

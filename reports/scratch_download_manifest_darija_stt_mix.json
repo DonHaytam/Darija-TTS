@@ -1,0 +1,114 @@
+{
+  "fetched_at_utc": "2026-12-05T11:04:27.396753+00:00",
+  "sources": {
+    "darija_stt_mix": {
+      "status": "ok",
+      "repo": "ayoubkirouane/darija-stt-mix",
+      "license": "unclear (user override; no license declared)",
+      "files": [
+        {
+          "path": "data/train-00000-of-00017.parquet",
+          "bytes": 520788198,
+          "sha256": "93c39ff9e1fe787c951864853eefcb06d935719d85f1a5cad6a1a8123edc22e9",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00001-of-00017.parquet",
+          "bytes": 491069968,
+          "sha256": "a0966b37d9a747eccb1aecd85eb5bda5ce85ec3c09b5afa58cfcea43aace92ba",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00002-of-00017.parquet",
+          "bytes": 471820559,
+          "sha256": "8693e35c3ce94fd6173a6135af41a242acadaeb74888c7c6ccf4a7350a3ceb65",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00003-of-00017.parquet",
+          "bytes": 496393248,
+          "sha256": "623532b6b23e3cf2755f68dc059e3c4a8796c967c590b7a83fba2ea65b89ba81",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00004-of-00017.parquet",
+          "bytes": 469950012,
+          "sha256": "a5dd99ad7be9e00d224e0d6c1869f01b41866fe6054aab18a53a7cedae59a2c7",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00005-of-00017.parquet",
+          "bytes": 487671602,
+          "sha256": "fe7fd5778ac11c0cda6d163b0c0f9a3a89629c18283fa8b94482f56a58e06006",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00006-of-00017.parquet",
+          "bytes": 457839935,
+          "sha256": "93f443ae9e2c11981aec14c5c567d287283417b6ce0d2e4ba7d470bbd25079ef",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00007-of-00017.parquet",
+          "bytes": 465964607,
+          "sha256": "876e5ec81a039d54ab76578a1c0b0a717ef00506617cf65719a103e1794d628f",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00008-of-00017.parquet",
+          "bytes": 467965003,
+          "sha256": "da2f19daf7190f4870d6d49f7918c8069f8fe3f07fc12fb53293aa13a0966be3",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00009-of-00017.parquet",
+          "bytes": 486273036,
+          "sha256": "f34d631ec02c3103a91b41cd914054891c8f79258c86ffc69c6fa2d9fbf3e106",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00010-of-00017.parquet",
+          "bytes": 476168568,
+          "sha256": "2155c7cfa3dcc446fe0ff70114fe079e5986e248e63ee6be874facdf3d7f176b",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00011-of-00017.parquet",
+          "bytes": 514854567,
+          "sha256": "a09be530f220f05ab3601216284a4ad84cef08ae911b69ffef3e82f0c2ec0e0e",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00012-of-00017.parquet",
+          "bytes": 473092425,
+          "sha256": "35cd07dc1877293e1e09eebe2566b1804004a792eb030ad3992ea343c15a9b99",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00013-of-00017.parquet",
+          "bytes": 500981659,
+          "sha256": "8921c489c590816c693909edb23558ce8570efe3fea6d12b70cf8a8f62bf1667",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00014-of-00017.parquet",
+          "bytes": 461899383,
+          "sha256": "76a543770ea7df4447b734aa5d395ec7c120bb49143ff40d9db7e2b23bb4bb6f",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00015-of-00017.parquet",
+          "bytes": 482696627,
+          "sha256": "9bc3892cd5711f1ffec1b833a6705702f788d532207224a5ad4597db940b60fc",
+          "reused_existing": true
+        },
+        {
+          "path": "data/train-00016-of-00017.parquet",
+          "bytes": 504748313,
+          "sha256": "1b59fe0418c314a647ce12b7a769bc372d5e71f98e412f1be87e8baeba0ccd31",
+          "reused_existing": true
+        }
+      ]
+    }
+  }
+}
