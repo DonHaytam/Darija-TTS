@@ -50,6 +50,7 @@ def test_technical_eligibility_is_independent_of_licensing():
     assert technical_ok(row) is True
 
 
+@pytest.mark.data
 def test_unresolved_license_records_appear_in_technical_candidates():
     rows, _ = read_csv(CANDIDATES_META)
     ananssabdaghi = [r for r in rows if r.get("source") == "anassdabaghi_tts_darija"]
@@ -60,6 +61,7 @@ def test_unresolved_license_records_appear_in_technical_candidates():
     assert all((r.get("license_status") or "") == "not_specified" for r in kandir)
 
 
+@pytest.mark.data
 def test_unresolved_license_records_cannot_enter_authorized_training():
     rows, _ = read_csv(AUTHORIZED_META)
     bad = [r["sample_id"] for r in rows if (r.get("license_status") or "") in ("conflicting", "not_specified")]
@@ -76,6 +78,7 @@ def test_training_loader_rejects_technical_candidates():
         load_training_dataset(base_dir=CANDIDATES)
 
 
+@pytest.mark.data
 def test_training_loader_accepts_authorized_set():
     rows, manifest = load_training_dataset()
     assert len(rows) > 0
@@ -99,6 +102,7 @@ def test_training_loader_rejects_unauthorized_record():
     assert any("rights_not_cleared" in p or "transcript_not_verified" in p for p in problems)
 
 
+@pytest.mark.data
 def test_existing_authorized_and_verified_sets_are_consistent():
     auth_rows, _ = read_csv(AUTHORIZED_META)
     verified_rows, _ = read_csv(TRAINED / "metadata.csv")

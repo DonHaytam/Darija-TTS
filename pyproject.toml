@@ -31,3 +31,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+# data: validates the unpublished corpus files in outputs/ (not on GitHub); run with: pytest -m data
+addopts = ["-m", "not data"]
+markers = ["data: needs the unpublished corpus in outputs/"]

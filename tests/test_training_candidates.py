@@ -32,6 +32,7 @@ def read_csv(path: Path):
         return list(r), list(r.fieldnames or [])
 
 
+@pytest.mark.data
 def test_candidate_pool_final_count_is_43722():
     rows, _ = read_csv(CANDIDATES_META)
     stats = json.loads((CANDIDATES_DIR / "statistics.json").read_text(encoding="utf-8"))
@@ -43,6 +44,7 @@ def test_candidate_pool_final_count_is_43722():
     assert stats["final_duration_hours"] == 35.0254
 
 
+@pytest.mark.data
 def test_conflict_and_unresolved_can_enter_candidate_pool():
     rows, _ = read_csv(CANDIDATES_META)
     by_source = {}
@@ -88,6 +90,7 @@ def test_invalid_record_rejected_regardless_of_legal_status():
     assert select("authorized_only", pool_rows) == []
 
 
+@pytest.mark.data
 def test_original_legal_metadata_unchanged():
     st_rows, _ = read_csv(ROOT / "outputs/tts_source_trusted/metadata.csv")
     auth_rows, _ = read_csv(ROOT / "outputs/tts_training_authorized/metadata.csv")
@@ -108,6 +111,7 @@ def test_original_legal_metadata_unchanged():
             assert (r.get("consent_status") or "") == (orig.get("consent_status") or "")
 
 
+@pytest.mark.data
 def test_authorized_only_mode_selects_5308():
     rows, _ = read_csv(CANDIDATES_META)
     auth_only = select("authorized_only", rows)
