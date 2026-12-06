@@ -5,13 +5,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_final_v4 as B  # noqa: E402
-import pytest
-
-
-@pytest.fixture(autouse=True)
-def _stand_in_vocab(monkeypatch):
-    # stand-in for models/mms-tts-ara/vocab.json (untracked): Arabic letters and space only
-    monkeypatch.setattr(B, "MODEL_VOCAB", set("ابتثجحخدذرزسشصضطظعغفقكلمنهوىيءئؤإأآة "))
 
 
 def row(i, text, status="pass"):

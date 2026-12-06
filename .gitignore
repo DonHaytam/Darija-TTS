@@ -39,6 +39,7 @@ Thumbs.db
 .cache/
 .tmp/
 .libs/
+.pytest_cache/
 
 # Personal / consent data (never commit)
 reports/**/consent*
@@ -68,10 +69,9 @@ temp/
 # NOTICE.md, licenses_verified.yaml, configs, reports (committed, minus personal data)
 
 # Laboratory artifacts (local models, environments, eval outputs, audio references)
-models/
 envs/
 reports/eval_*/
 data/habibi_ref/
 data/scratch_tier*/
 data/final_darija_tts*/
-.pytest_cache/
+_backup_*/

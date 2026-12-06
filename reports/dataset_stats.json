@@ -1,10 +1,10 @@
 {
   "generated_at_utc": "2026-12-05T02:08:20.504423+00:00",
   "args": {
-    "config": "D:\\claudeProject\\tts_darija\\configs\\phase1.json",
-    "raw": "D:\\claudeProject\\tts_darija\\data\\raw",
-    "out": "D:\\claudeProject\\tts_darija\\data\\processed",
-    "report_dir": "D:\\claudeProject\\tts_darija\\reports",
+    "config": "configs\\phase1.json",
+    "raw": "data\\raw",
+    "out": "data\\processed",
+    "report_dir": "reports",
     "limit": 0
   },
   "groups": {
