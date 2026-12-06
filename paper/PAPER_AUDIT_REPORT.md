@@ -62,7 +62,7 @@ Le texte collé dans la demande (avec courriels réels et bibliographie inline) 
 7. **Vérification de la partition par locuteur** : à rejouer sur les fichiers de phase 1.
 8. **Matériel** : confirmer le CPU et la RAM (non journalisés).
 9. **Références** : vérifier les auteurs complets (`et al.`) et l'identifiant arXiv de Habibi et de DODa.
-10. **Courriels des auteurs** : remplacés par `[to be confirmed]` dans la version publique.
+10. **Courriels des auteurs** : rétablis à la demande de l'auteur (version du 6 décembre 2026).
 11. **Compilation LaTeX** : à faire.
 
 ## 4. Vérification finale

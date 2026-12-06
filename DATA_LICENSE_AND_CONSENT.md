@@ -40,7 +40,7 @@ The raw and processed audio are not published. The `*.wav` files are excluded fr
 ## 4. Consent and personal data
 
 - No in-house human recording is included in this repository. Human recordings need documented, signed consent before any use or publication, and none is recorded here.
-- The paper's author contact emails have been removed from the public version and replaced with `[to be confirmed]`. Each author must confirm their own contact details.
+- The paper's author contact emails are present in the public version of `paper/main.tex` (three addresses, as supplied by the authors). Each author must confirm their own address before any publication.
 - Speaker keys:
   - `anass_tts_darija-*` is a source key from `configs/scratch.json` for the public dataset `anassdabaghi/tts_darija`. It is not a personal name and is kept for provenance.
   - `anass_<youtube_id>` is a speaker key built from that source key and a YouTube video ID. It links to public videos of real people. Whether the source licence covers the underlying audio is not verified.
