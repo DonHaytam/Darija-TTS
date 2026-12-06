@@ -1,0 +1,30 @@
+{
+  "fetched_at_utc": "2026-12-05T10:35:28.924251+00:00",
+  "sources": {
+    "snousnou_darija_asr": {
+      "status": "ok",
+      "repo": "Snousnou/Moroccan-Darija-ASR",
+      "license": "unclear (user override; no license declared)",
+      "files": [
+        {
+          "path": "data/test-00000-of-00001.parquet",
+          "bytes": 108543,
+          "sha256": "b060ba8cf13977ea982fc5b15f059b0f721b9a65ac9cddbaac27420930dc0b49",
+          "reused_existing": false
+        },
+        {
+          "path": "data/train-00000-of-00001.parquet",
+          "bytes": 297611,
+          "sha256": "00191f4caad799f39b9387a94569e845a6f777ed676cc885751f9bb3220f14f8",
+          "reused_existing": false
+        },
+        {
+          "path": "data/validation-00000-of-00001.parquet",
+          "bytes": 78268,
+          "sha256": "cbedf4df142227c5d9c0ce4284454d63a1a2d1ee040b629113dbc24b6e9b115f",
+          "reused_existing": false
+        }
+      ]
+    }
+  }
+}

@@ -165,3 +165,7 @@ grant additional usage or redistribution rights.
 All data lives under `data/` and `outputs/`. Raw datasets and audio are
 gitignored; lightweight reproducibility artifacts (metadata.csv, splits,
 licenses_manifest.csv, NOTICE.md, reports, configs) are kept.
+
+## Laboratory documentation
+
+The local TTS laboratory (interface, models, installation and evaluation) is documented in [LAB_README.md](LAB_README.md). The corpus governance, licence gates and consent rules above remain the reference for this repository.

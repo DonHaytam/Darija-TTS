@@ -66,3 +66,12 @@ temp/
 # Keep lightweight reproducibility artifacts:
 # metadata.csv, train.csv, validation.csv, test.csv, licenses_manifest.csv,
 # NOTICE.md, licenses_verified.yaml, configs, reports (committed, minus personal data)
+
+# Laboratory artifacts (local models, environments, eval outputs, audio references)
+models/
+envs/
+reports/eval_*/
+data/habibi_ref/
+data/scratch_tier*/
+data/final_darija_tts*/
+.pytest_cache/

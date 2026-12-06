@@ -1,0 +1,85 @@
+{
+  "generated_at_utc": "2026-12-05T11:16:21.332300+00:00",
+  "args": {
+    "config": "configs/scratch.json",
+    "raw": "D:\\claudeProject\\tts_darija\\data\\raw",
+    "out": "data/scratch_tier_v2",
+    "report_dir": "reports/scratch_v2",
+    "limit": 0
+  },
+  "groups": {
+    "darija": {
+      "rows_total": 45187,
+      "by_status": {
+        "pass": 44756,
+        "rejected": 225,
+        "flagged": 206
+      },
+      "rejection_and_flag_reasons": {
+        "too_short": 209,
+        "clipping": 169,
+        "no_letters": 30,
+        "silent": 6,
+        "mostly_silence": 12,
+        "empty_audio": 7,
+        "empty_transcript": 1,
+        "duplicate_audio_of": 3
+      },
+      "by_source": {
+        "anass_tts_darija": {
+          "rows": 29824,
+          "by_status": {
+            "pass": 29483,
+            "rejected": 202,
+            "flagged": 139
+          }
+        },
+        "darija_stt_mix": {
+          "rows": 13178,
+          "by_status": {
+            "pass": 13089,
+            "rejected": 23,
+            "flagged": 66
+          }
+        },
+        "fahd_darija_tts": {
+          "rows": 2176,
+          "by_status": {
+            "pass": 2175,
+            "flagged": 1
+          }
+        },
+        "snousnou_darija_asr": {
+          "rows": 9,
+          "by_status": {
+            "pass": 9
+          }
+        }
+      },
+      "by_split": {
+        "train": {
+          "rows": 0,
+          "hours": 0.0,
+          "speakers": 0
+        },
+        "validation": {
+          "rows": 0,
+          "hours": 0.0,
+          "speakers": 0
+        },
+        "test": {
+          "rows": 0,
+          "hours": 0.0,
+          "speakers": 0
+        },
+        "unassigned": {
+          "rows": 44962,
+          "hours": 44.166,
+          "speakers": 0
+        }
+      },
+      "hours_kept": 44.166,
+      "duplicate_transcripts_among_kept": 562
+    }
+  }
+}

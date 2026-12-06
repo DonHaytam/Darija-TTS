@@ -1,0 +1,63 @@
+{
+  "target_sample_rate": 16000,
+  "target_channels": 1,
+  "sources": {
+    "anass_tts_darija": {
+      "repo": "anassdabaghi/tts_darija",
+      "name": "Moroccan Darija Speech Dataset (anassdabaghi, subtitle-derived)",
+      "license": "unclear (user override; README cc-by-4.0, API apache-2.0, not verified)",
+      "license_url": "https://huggingface.co/datasets/anassdabaghi/tts_darija",
+      "include": ["data/*.parquet"],
+      "has_speaker_ids": false,
+      "sides": [
+        {"group": "darija", "language": "ary", "dialect": "Moroccan Darija",
+         "audio": "audio", "text": "transcription", "speaker_field": null}
+      ]
+    },
+    "fahd_darija_tts": {
+      "repo": "Fahd1199/darija-tts",
+      "name": "Moroccan Darija TTS Dataset (Fahd1199)",
+      "license": "unclear (user override; no license declared)",
+      "license_url": "https://huggingface.co/datasets/Fahd1199/darija-tts",
+      "include": ["metadata_*.csv", "wavs_16k/*.wav"],
+      "has_speaker_ids": false,
+      "sides": [
+        {"group": "darija", "language": "ary", "dialect": "Moroccan Darija",
+         "metadata": ["metadata_train.csv", "metadata_val.csv"], "text_col": "transcription"}
+      ]
+    },
+    "darija_stt_mix": {
+      "repo": "ayoubkirouane/darija-stt-mix",
+      "name": "Darija STT mix (ayoubkirouane)",
+      "license": "unclear (user override; no license declared)",
+      "license_url": "https://huggingface.co/datasets/ayoubkirouane/darija-stt-mix",
+      "include": ["data/*.parquet"],
+      "has_speaker_ids": false,
+      "sides": [
+        {"group": "darija", "language": "ary", "dialect": "Moroccan Darija",
+         "audio": "audio", "text": "transcription", "speaker_field": null}
+      ]
+    },
+    "snousnou_darija_asr": {
+      "repo": "Snousnou/Moroccan-Darija-ASR",
+      "name": "Moroccan Darija ASR (Snousnou)",
+      "license": "unclear (user override; no license declared)",
+      "license_url": "https://huggingface.co/datasets/Snousnou/Moroccan-Darija-ASR",
+      "include": ["data/*.parquet"],
+      "has_speaker_ids": false,
+      "sides": [
+        {"group": "darija", "language": "ary", "dialect": "Moroccan Darija",
+         "audio": "file", "text": "text", "speaker_field": null}
+      ]
+    }
+  },
+  "quality": {
+    "min_duration_s": 0.5,
+    "max_duration_s": 30.0,
+    "min_rms_dbfs": -60.0,
+    "max_clipping_ratio": 0.001,
+    "max_silence_ratio": 0.9,
+    "silence_threshold_linear": 0.001
+  },
+  "split": {"ratios": {"train": 0.8, "validation": 0.1, "test": 0.1}, "seed": 13}
+}
