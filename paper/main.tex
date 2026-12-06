@@ -1,159 +1,312 @@
-\documentclass[sigconf]{acmart}
+\documentclass[sigconf,nonacm]{acmart}
 
+% --------------------------------------------------
+% Packages
+% --------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage[french]{babel}
-\usepackage{tikz}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
 \usepackage{tabularx}
-\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{amsmath}
 
-\AtBeginDocument{\providecommand\BibTeX{{\normalfont B\kern-0.5em{\scshape i\kern-0.25em b}\kern-0.8em\TeX}}}
+\usetikzlibrary{positioning, arrows.meta, fit, shapes.geometric}
 
-\setcopyright{none}
+% --------------------------------------------------
+% ACM configuration
+% --------------------------------------------------
 \settopmatter{printacmref=false}
-\copyrightyear{2026}
+\setcopyright{none}
 
-\title{Construire un laboratoire de synthèse vocale pour le darija marocain : préparation des données, intégration de modèles et évaluation sur CPU}
+\AtBeginDocument{
+  \providecommand\BibTeX{
+    {\normalfont B\kern-0.5em{\scshape i\kern-0.25em b}\kern-0.8em\TeX}
+  }
+}
+
+% --------------------------------------------------
+% Document information
+% --------------------------------------------------
+\title{Conception et mise en place d’une plateforme expérimentale de synthèse vocale pour le darija marocain : préparation des données, intégration de modèles et évaluation sur CPU}
 
 \author{Haytam Lamrhnbar}
 \affiliation{%
   \institution{Faculté des Sciences Semlalia, Université Cadi Ayyad}
-  \country{Maroc}}
+  \country{Maroc}
+}
 \email{[to be confirmed]}
 
 \author{Abderrahim Es-sousy}
 \affiliation{%
   \institution{Faculté des Sciences Semlalia, Université Cadi Ayyad}
-  \country{Maroc}}
+  \country{Maroc}
+}
 \email{[to be confirmed]}
 
 \author{Noura Rifafi}
 \affiliation{%
   \institution{Faculté des Sciences Semlalia, Université Cadi Ayyad}
-  \country{Maroc}}
+  \country{Maroc}
+}
 \email{[to be confirmed]}
 
 \begin{document}
 
+% ==================================================
 \begin{abstract}
-Nous présentons un laboratoire de recherche local pour la synthèse vocale (TTS) du darija marocain, conçu pour un PC Windows sans GPU. Le laboratoire combine un pipeline de préparation des données avec contrôle qualité et traçabilité des licences, une interface unique qui exécute cinq familles de modèles TTS, et un protocole de mesure du temps d'inférence et de la mémoire. Le corpus préparé en phase~1 contient 4\,297 clips retenus (4,301 h) issus de deux sources déclarées comme enregistrements de locuteurs ; le sous-corpus Tachelhiyt-Darija, 1\,346 clips de 25 locuteurs, est réparti par locuteur entre entraînement, validation et test. Sur un protocole commun de trois phrases par configuration, le facteur temps réel médian (RTF) varie de 0,25 (MMS-ara) à 43,7 (Habibi-TTS MAR), et la mémoire vive pic maximale de 0,47~Go à 3,39~Go. Nous ne mesurons ni la qualité intelligible (WER, CER) ni la qualité perçue (MOS) : les sorties n'ont pas été évaluées par ces protocoles, et aucune qualité n'est donc comparée. Les limites du corpus, des licences et du protocole sont détaillées.
+Nous présentons une plateforme expérimentale locale de synthèse vocale (TTS) pour le darija marocain, conçue pour un PC Windows sans GPU. Elle combine un pipeline de préparation des données avec contrôle qualité et traçabilité de la provenance et du statut des licences, une interface commune qui expose cinq familles de modèles TTS, et un script de mesure du temps d'exécution et de la mémoire.
+
+Le corpus de phase~1 contient 4\,297 clips retenus (environ 4,35~h) issus de DVOICE Darija v1.1 et du côté darija de Tachelhiyt-Darija. Ce dernier fournit 1\,346 clips retenus associés à 25 locuteurs, répartis entre entraînement, validation et test selon le fichier de statistiques ; DVOICE ne fournit pas d'identifiant de locuteur et n'est donc pas découpé par locuteur.
+
+Sur un protocole de trois phrases par configuration, les RTF médians vont de 0,252 pour MMS-ara à 43,65 pour Habibi-TTS MAR, et la mémoire vive pic maximale va de 467~Mo à 3\,390~Mo. Ces mesures reflètent aussi des différences de cycle de vie : certains modèles restent chargés en mémoire, d'autres sont relancés à chaque requête. Une écoute exploratoire individuelle complète ces mesures ; elle n'est pas une évaluation MOS.
+
+Nous ne mesurons ni le WER ni le CER, ni la qualité selon un protocole MOS. Les observations auditives ne permettent pas de classer scientifiquement les modèles par qualité. Les limites du corpus, des licences et des protocoles sont détaillées.
 \end{abstract}
 
-\keywords{synthèse vocale, darija marocain, langues peu dotées, licences de données, inférence CPU}
+\keywords{
+  synthèse vocale,
+  darija marocain,
+  langues peu dotées,
+  provenance des données,
+  inférence sur CPU,
+  écoute exploratoire
+}
 
 \maketitle
 
+% ==================================================
 \section{Introduction et problématique}
-La synthèse vocale (TTS) transforme un texte en parole. Pour les langues peu dotées, la qualité d'un système dépend d'abord de la disponibilité d'enregistrements propres, transcrits, documentés et réutilisables. Le darija marocain, variété arabe parlée au Maroc, est dans ce cas : les corpus publics existent, mais ils sont dispersés entre plateformes, décrits avec des métadonnées inégales, et souvent publiés sous des licences ambiguës ou soumis à un accès restreint.
+% ==================================================
 
-Trois difficultés se combinent. La première est la \emph{dispersion} : un chercheur doit comparer des corpus aux formats, fréquences d'échantillonnage et conventions de transcription différents. La deuxième est la \emph{licence} : une source peut être techniquement accessible sans que son droit d'usage pour l'entraînement ou la publication soit établi. La troisième est l'\emph{évaluation} : sans transcriptions de référence fiables, sans protocole ASR et sans panel d'auditeurs, les mesures de qualité ne sont pas disponibles, et un laboratoire doit distinguer clairement ce qu'il mesure de ce qu'il ne mesure pas.
+La synthèse vocale (TTS) transforme un texte en parole. Pour les langues peu dotées, la qualité d'un système dépend d'abord de la disponibilité d'enregistrements propres, transcrits, documentés et réutilisables.
 
-Nous posons la problématique suivante : \emph{comment construire, sur une machine de bureau sans GPU, un environnement expérimental pour la synthèse vocale du darija qui rende les données traçables, les modèles comparables et les limites de mesure explicites ?} Cet article répond à trois questions de recherche :
+Le darija marocain, variété arabe parlée au Maroc, est dans ce cas : les corpus publics existent, mais ils sont dispersés entre plateformes, décrits avec des métadonnées inégales, et publiés sous des licences parfois ambiguës ou soumis à un accès restreint.
+
+Trois difficultés se combinent. La première est la \emph{dispersion} : les corpus diffèrent par leur format, leur fréquence d'échantillonnage et leurs conventions de transcription. La deuxième est la \emph{licence} : une source peut être techniquement accessible sans que son droit d'usage pour l'entraînement ou la publication soit établi. La troisième est l'\emph{évaluation} : sans transcriptions de référence fiables, sans protocole ASR et sans panel d'auditeurs, les mesures normalisées de qualité ne sont pas disponibles.
+
+Nous posons la problématique suivante : \emph{comment construire, sur une machine de bureau sans GPU, un environnement expérimental pour la synthèse vocale du darija qui rende les données traçables, les modèles comparables et les limites de mesure explicites ?}
+
+Cet article répond à trois questions :
+
 \begin{itemize}
-  \item \textbf{RQ1} : quelles sources de données sont utilisables pour l'entraînement, et avec quel statut de licence et de provenance ?
+  \item \textbf{RQ1} : quelles sources peuvent être préparées pour l'expérimentation, et quels sont leurs statuts de licence et de provenance ?
   \item \textbf{RQ2} : quel est le coût d'inférence des modèles TTS disponibles sur CPU, en temps réel et en mémoire, dans des conditions aussi comparables que possible ?
-  \item \textbf{RQ3} : quelles mesures de qualité peut-on produire avec les moyens du laboratoire, et lesquelles restent hors de portée ?
+  \item \textbf{RQ3} : quelles mesures de qualité peut-on produire avec les moyens de la plateforme, et lesquelles restent hors de portée ?
 \end{itemize}
 
+% ==================================================
 \section{État de l'art et limites des travaux existants}
-\subsection{Corpus vocaux pour le darija marocain}
-Les corpus publics du darija relèvent de trois familles : corpus de reconnaissance automatique de la parole (ASR), corpus conçus pour la synthèse, et corpus issus de sources audiovisuelles. Le corpus DVOICE, publié avec un DOI Zenodo, est un jeu de données ouvert pour l'arabe marocain dialectal ; sa carte Hugging Face le déclare sous CC-BY-4.0~\cite{benelallam2021dvoice}. Le corpus DODa audio est un jeu conditionné (gated) : lors de notre audit, sa carte n'était pas lisible sans connexion, et la licence « MIT » annoncée par l'API n'est pas confirmée. Nous ne l'avons pas téléchargé et ses caractéristiques ne sont pas reprises ici~\cite{doda_audio_card}. Le corpus textuel DODa, décrit dans une prépublication arXiv, est un corpus darija--anglais destiné à la traduction, non à la synthèse~\cite{outchakoucht2021doda}.
+% ==================================================
 
-Les limites de ces ressources sont celles que documentent leurs fiches : licence et accès varient d'une source à l'autre, et certaines sources n'indiquent ni le locuteur ni la provenance des enregistrements. Pour DVOICE, la licence déclarée sur la carte Hugging Face n'a pas été confirmée sur la page Zenodo lors de notre vérification.
+\subsection{Corpus vocaux pour le darija marocain}
+
+Les corpus publics du darija relèvent de trois familles : corpus de reconnaissance automatique de la parole (ASR), corpus conçus pour la synthèse, et corpus issus de sources audiovisuelles.
+
+Le corpus DVOICE Darija v1.1 est publié sur Hugging Face avec une référence Zenodo ; sa carte déclare la licence CC-BY-4.0~\cite{benelallam2021dvoice}. Nous n'avons pas confirmé cette licence sur la page Zenodo.
+
+Le corpus DODa audio est documenté sur Hugging Face avec un accès restreint (\emph{gated}) et une licence MIT~\cite{doda_audio_card}. Il figure dans la configuration de la phase~1 mais n'entre pas dans les statistiques de la phase~1 ; il sert aux jeux v1.0.0 et v2.0.0 (section~\ref{sec:data}).
+
+Le corpus textuel DODa, décrit dans une prépublication arXiv, est un corpus darija--anglais destiné à la traduction, non à la synthèse~\cite{outchakoucht2021doda}.
+
+Les limites de ces ressources sont celles que documentent leurs fiches : licence et accès varient d'une source à l'autre, et certaines sources n'indiquent ni le locuteur ni la provenance des enregistrements.
 
 \subsection{Architectures de synthèse}
-\textbf{Tacotron~2} enchaîne un réseau séquence-à-séquence avec attention, qui prédit des spectrogrammes de Mel à partir des caractères, et un vocodeur WaveNet modifié qui produit la forme d'onde~\cite{shen2018tacotron2}. \textbf{FastSpeech} génère les spectrogrammes en parallèle à partir de durées de phonèmes issues des cartes d'attention d'un modèle professeur ; l'article rapporte une génération de spectrogrammes environ 270 fois plus rapide qu'un Transformer autorégressif, et une quasi-élimination des omissions et répétitions de mots~\cite{ren2019fastspeech}. \textbf{VITS} unifie la modélisation acoustique et le vocodeur dans un modèle variationnel conditionnel entraîné de bout en bout, avec un discriminateur adversarial et un prédicteur de durée stochastique~\cite{kim2021vits}. \textbf{SpeechT5} est un modèle encodeur-décodeur multitâche, pré-entraîné sur de la parole et du texte non appariés~\cite{ao2022speecht5}. \textbf{F5-TTS} est un modèle non autorégressif par appariement de flots, entraîné par infilling de parole conditionné par le texte ; la version 1 du préprint rapporte un RTF d'inférence de 0,15 ; nous n'avons pas consulté de tableau de scores~\cite{chen2024f5tts}.
 
-\subsection{Approches zero-shot, fine-tuning et modèles multilingues}
-Un modèle multilingue peut être utilisé en zero-shot sur une langue absente de son fine-tuning, au prix d'une qualité souvent inférieure. MMS étend la couverture à plus de mille langues par un corpus de lectures de textes religieux et par un apprentissage auto-supervisé ; ses auteurs notent que cette couverture reste très inférieure au nombre de langues parlées~\cite{pratap2024mms}. Pour le darija, Habibi-TTS adapte F5-TTS à plusieurs dialectes arabes, avec un curriculum allant de l'arabe standard vers les dialectes ; le modèle MAR est une variante utilisée dans le projet. Les auteurs présentent des résultats d'évaluation que nous n'avons pas reproduits~\cite{chen2026habibi}.
+\textbf{Tacotron~2} enchaîne un réseau séquence-à-séquence avec attention, qui prédit des spectrogrammes de Mel à partir des caractères, et un vocodeur WaveNet modifié qui produit la forme d'onde~\cite{shen2018tacotron2}.
+
+\textbf{FastSpeech} génère les spectrogrammes en parallèle à partir de durées de phonèmes issues des cartes d'attention d'un modèle professeur ; l'article rapporte une génération de spectrogrammes environ 270 fois plus rapide qu'un Transformer autorégressif~\cite{ren2019fastspeech}.
+
+\textbf{VITS} unifie la modélisation acoustique et le vocodeur dans un modèle variationnel entraîné de bout en bout, avec un discriminateur adversarial et un prédicteur de durée stochastique~\cite{kim2021vits}.
+
+\textbf{SpeechT5} est un modèle encodeur-décodeur multitâche, pré-entraîné sur de la parole et du texte non appariés~\cite{ao2022speecht5}.
+
+\textbf{F5-TTS} est un modèle non autorégressif fondé sur l'appariement de flots et l'infilling de parole conditionné par le texte~\cite{chen2024f5tts}. Les mesures de vitesse rapportées par ses auteurs dépendent de leur matériel et ne sont pas reprises ici.
+
+\subsection{Approches multilingues et darija}
+
+MMS étend la couverture de la synthèse et de la reconnaissance à plus de mille langues, à partir de lectures de textes religieux et d'un apprentissage auto-supervisé ; ses auteurs notent que cette couverture reste très inférieure au nombre de langues parlées~\cite{pratap2024mms}.
+
+Habibi-TTS adapte F5-TTS à plusieurs dialectes arabes ; le modèle MAR utilisé ici est l'une de ses variantes. Les résultats comparatifs publiés par ses auteurs ne sont pas reproduits dans cet article~\cite{chen2026habibi}.
 
 \subsection{Méthodes d'évaluation}
-La qualité d'un système TTS se mesure par des protocoles perceptifs (MOS, selon la recommandation ITU-T P.800~\cite{itu2016p800}) et par des protocoles objectifs qui transcrivent la sortie avec un ASR puis calculent le WER ou le CER. Pour le darija, ces deux familles exigent des transcriptions de référence fiables et des auditeurs natifs, que le laboratoire ne possède pas. Le temps d'inférence se mesure sans jugement humain : le facteur temps réel (RTF) et la mémoire vive pic en sont les mesures courantes.
+
+La qualité d'un système TTS peut être étudiée par des protocoles perceptifs (MOS, selon la recommandation ITU-T P.800~\cite{itu2016p800}) et par des protocoles objectifs qui transcrivent la sortie avec un ASR puis calculent le WER ou le CER.
+
+Pour le darija, ces deux familles exigent des transcriptions de référence fiables et des auditeurs natifs, que la plateforme ne fournit pas encore. Une écoute exploratoire individuelle peut repérer des problèmes manifestes d'intelligibilité, de prononciation ou d'artefacts ; elle ne fournit ni score MOS ni mesure objective.
+
+Le temps d'inférence se mesure sans jugement humain : le facteur temps réel (RTF) et la mémoire vive pic en sont les mesures courantes.
 
 \subsection{Tableau comparatif}
-Le tableau~\ref{tab:sota} résume les travaux utilisés. La colonne « Limites identifiées » ne reprend que des limites figurant dans nos sources ; quand une limite n'est pas documentée dans nos sources, nous l'indiquons.
+
+Le tableau~\ref{tab:sota} résume les travaux cités. La colonne « Limites » ne reprend que des limites figurant dans nos sources ; quand une limite n'est pas documentée, nous l'indiquons.
 
 \begin{table*}[t]
-\caption{Travaux cités : contribution, approche et limites documentées dans nos sources.}
+\caption{Travaux cités : contribution, approche et limites documentées.}
 \label{tab:sota}
 \small
 \begin{tabular}{@{}p{2.6cm}p{3.6cm}p{3.6cm}p{5.6cm}@{}}
 \toprule
-Travail & Contribution & Approche & Limites identifiées\\
+Travail & Contribution & Approche & Limites\\
 \midrule
-Tacotron~2~\cite{shen2018tacotron2} & Synthèse neuronale à partir de spectrogrammes de Mel & Séquence-à-séquence avec attention, vocodeur WaveNet & Non reprises ici : l'article complet n'a pas été consulté\\
-FastSpeech~\cite{ren2019fastspeech} & Génération parallèle et contrôle de la vitesse & Durées issues d'un modèle professeur & Évaluation publiée sur LJSpeech (anglais) ; dépendance au modèle professeur\\
-VITS~\cite{kim2021vits} & Modèle de bout en bout, variationnel et adversarial & Prédicteur de durée stochastique & Évaluation publiée sur LJSpeech (anglais) ; coût d'entraînement non repris ici\\
-SpeechT5~\cite{ao2022speecht5} & Pré-entraînement encodeur-décodeur multitâche & Pré-entraînement non apparié, quantification croisée & Non évalué sur le darija dans nos sources\\
-F5-TTS~\cite{chen2024f5tts} & Appariement de flots non autorégressif & Infilling de parole conditionné par le texte & RTF de 0,15 dans la version 1 du préprint ; tableaux de scores non consultés\\
-MMS~\cite{pratap2024mms} & Synthèse et reconnaissance pour plus de mille langues & Lectures religieuses, auto-supervision & Couverture très inférieure au nombre de langues parlées ; point de contrôle sous licence CC-BY-NC\\
-Habibi-TTS~\cite{chen2026habibi} & TTS unifié pour dialectes arabes, dont le MAR & F5-TTS adapté, curriculum vers les dialectes & Résultats comparatifs des auteurs non vérifiés de façon indépendante\\
-DVOICE~\cite{benelallam2021dvoice} & Corpus ouvert de parole arabe marocaine & Enregistrements et transcriptions, sans champ locuteur & Licence déclarée non confirmée sur Zenodo\\
-DODa audio~\cite{doda_audio_card} & Corpus audio darija & Enregistrements, accès restreint & Accès restreint ; licence non vérifiée\\
+Tacotron~2~\cite{shen2018tacotron2}
+& Synthèse neuronale à partir de spectrogrammes de Mel
+& Séquence-à-séquence avec attention, vocodeur WaveNet
+& Non détaillées dans les sources consultées\\
+FastSpeech~\cite{ren2019fastspeech}
+& Génération parallèle et contrôle de la vitesse
+& Durées issues d'un modèle professeur
+& Dépendance au modèle professeur\\
+VITS~\cite{kim2021vits}
+& Modèle de bout en bout, variationnel et adversarial
+& Prédicteur de durée stochastique
+& Coût d'entraînement non repris ici\\
+SpeechT5~\cite{ao2022speecht5}
+& Pré-entraînement encodeur-décodeur multitâche
+& Pré-entraînement non apparié
+& Évaluation sur le darija non établie par nos sources\\
+F5-TTS~\cite{chen2024f5tts}
+& Appariement de flots non autorégressif
+& Infilling de parole conditionné par le texte
+& Mesures de vitesse dépendantes du matériel\\
+MMS~\cite{pratap2024mms}
+& Synthèse et reconnaissance pour plus de mille langues
+& Lectures religieuses, auto-supervision
+& Couverture très inférieure au nombre de langues parlées ; point de contrôle sous licence CC-BY-NC\\
+Habibi-TTS~\cite{chen2026habibi}
+& TTS pour dialectes arabes, dont le MAR
+& F5-TTS adapté
+& Résultats des auteurs non vérifiés ici\\
+DVOICE~\cite{benelallam2021dvoice}
+& Corpus de parole arabe marocaine
+& Enregistrements et transcriptions
+& Licence de la carte non confirmée sur Zenodo\\
+DODa audio~\cite{doda_audio_card}
+& Corpus audio darija
+& Enregistrements, accès restreint
+& Accès restreint\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
+% ==================================================
 \section{Objectifs et contributions}
-Chaque objectif répond à une limitation de la section précédente.
+% ==================================================
 
 \begin{itemize}
-  \item \textbf{O1 : préparer un corpus contrôlé.} Limitation visée : dispersion et qualité inégale des sources. Le pipeline ramène chaque clip à 16~kHz mono, applique des contrôles qualité et supprime les doublons audio exacts (section~\ref{sec:data}).
-  \item \textbf{O2 : tracer licence et provenance.} Limitation visée : licences ambiguës ou non documentées. Chaque ligne du corpus porte son statut de licence, sa source et son identifiant d'origine.
-  \item \textbf{O3 : séparer les locuteurs.} Limitation visée : fuite de locuteurs entre entraînement et évaluation. Les partitions du sous-corpus Tachelhiyt-Darija sont assignées par locuteur, avec un contrôle automatique.
-  \item \textbf{O4 : intégrer plusieurs modèles dans une interface commune.} Limitation visée : chaque modèle a son environnement et son format d'entrée. L'interface expose cinq familles de modèles avec la même entrée textuelle.
-  \item \textbf{O5 : mesurer le coût d'inférence sur CPU.} Limitation visée : peu de coûts d'inférence sont rapportés sur matériel modeste. Nous mesurons le RTF, la latence et la mémoire vive pic (section~\ref{sec:exp}).
+  \item \textbf{O1 : préparer un corpus contrôlé.} Le pipeline ramène chaque clip à 16~kHz mono, applique des contrôles qualité et rejette les doublons audio exacts (section~\ref{sec:data}).
+  \item \textbf{O2 : documenter la licence et la provenance.} Les sources et leurs statuts sont consignés. Cet objectif n'est que partiellement atteint : des licences n'ont pas pu être confirmées (section~\ref{sec:licence}).
+  \item \textbf{O3 : séparer les locuteurs.} Les partitions du sous-corpus Tachelhiyt-Darija sont assignées par locuteur par le pipeline (section~\ref{sec:data}).
+  \item \textbf{O4 : intégrer plusieurs modèles dans une interface commune.} L'interface expose cinq familles de modèles avec la même entrée textuelle (sept configurations au total).
+  \item \textbf{O5 : mesurer le coût d'inférence sur CPU.} Nous mesurons le RTF, la latence et la mémoire vive pic (section~\ref{sec:exp}).
+  \item \textbf{O6 : réaliser une écoute exploratoire.} Une écoute descriptive est ajoutée aux mesures de temps et de mémoire ; elle ne remplace pas un protocole MOS.
 \end{itemize}
 
-Les contributions réellement réalisées sont : (i) un inventaire documenté des sources avec leur statut de licence ; (ii) un pipeline de préparation et un corpus de 4\,297 clips ; (iii) une interface unique pour cinq familles de modèles ; (iv) un script de mesure reproductible du temps et de la mémoire ; (v) des mesures sur CPU pour sept configurations. Nous n'avons pas développé d'architecture TTS nouvelle : les modèles de la section~\ref{sec:models} sont utilisés tels quels, et les poids du modèle~A et de SpeechT5 sont ceux que le projet a entraînés selon sa propre documentation.
+Les contributions réalisées sont : (i) un inventaire des sources et de leur statut de licence, connu ou non vérifié ; (ii) un pipeline de préparation et un corpus de 4\,297 clips retenus ; (iii) une interface unique pour cinq familles de modèles ; (iv) un script de mesure du temps et de la mémoire ; (v) des mesures sur CPU pour sept configurations ; (vi) une écoute exploratoire de leurs sorties.
 
-\section{Méthodologie proposée}
+Nous n'avons développé aucune architecture TTS nouvelle. Le modèle~A (VITS) a été entraîné localement sur le jeu \texttt{darija\_v2} (nom indiqué dans sa configuration). La provenance des données ayant servi à entraîner ou adapter SpeechT5 n'est pas documentée dans les fichiers locaux ; nous ne lui attribuons donc aucun corpus.
+
+% ==================================================
+\section{Méthodologie}
+% ==================================================
+
 \subsection{Données}
 \label{sec:data}
-\subsubsection{Sources et statut}
-Nous distinguons trois statuts. Les \emph{enregistrements humains} sont décrits comme des enregistrements de locuteurs dans la documentation de la source : c'est le cas de DVOICE (documentation Hugging Face, non vérifiée sur Zenodo) et du côté darija du corpus Tachelhiyt-Darija, qui fournit des identifiants de locuteur. Les \emph{données synthétiques} sont des clips produits par un système TTS : le corpus \texttt{ai-ssam/darija-tts-8400} contient 8\,400 clips (20,7~h, un seul locuteur) générés par Gemini 3.1 Flash TTS sans relecture humaine, selon l'inventaire des sources du projet. Ce corpus a été examiné puis exclu : entraîner un TTS sur la sortie d'un autre TTS risque d'en reproduire les erreurs, et les conditions d'utilisation du générateur n'ont pas été vérifiées. Aucun clip synthétique ne figure dans le corpus ni dans les résultats de cet article. Le \emph{statut inconnu} concerne les sources dont l'origine n'est pas documentée, comme \texttt{Fahd1199/darija-tts}, que nous ne classons donc pas.
 
-\subsubsection{Corpus d'entraînement (phase~1)}
-Le corpus de phase~1 contient deux sources : DVOICE (2\,951 clips conservés) et le côté darija du corpus Tachelhiyt-Darija (1\,346 clips conservés). Ce corpus est préparé en vue de l'entraînement et de l'expérimentation ; tous ses clips ne sont pas utilisés pour entraîner un modèle. Les 2\,951 clips de DVOICE ne figurent dans aucune partition (\texttt{split = unassigned}), et nous n'avons trouvé aucune trace d'entraînement sur ce sous-ensemble. Le modèle VITS entraîné localement a utilisé un autre jeu de données (\texttt{darija\_v2}, 43\,722 enregistrements selon sa configuration), absent du projet local ; la provenance des données d'entraînement de SpeechT5 n'est pas documentée localement. Le tableau~\ref{tab:corpus} donne les statistiques calculées à partir du fichier \texttt{metadata.csv} produit par le pipeline ; seules les lignes au statut \emph{pass} y figurent.
+\subsubsection{Sources et statut}
+
+Nous distinguons trois statuts de provenance.
+
+Les \emph{enregistrements humains} utilisés en phase~1 sont DVOICE Darija v1.1 (sans identifiant de locuteur) et le côté darija de Tachelhiyt-Darija (avec identifiant de locuteur). Le côté tachelhiyt (zgh) de ce dernier n'est pas utilisé.
+
+Les \emph{données synthétiques} sont des clips produits par un système TTS. Le corpus \texttt{ai-ssam/darija-tts-8400} contient 8\,400 clips (20,73~h, un seul locuteur synthétique), générés avec Gemini 3.1 Flash TTS sans relecture humaine, selon sa fiche. Sa licence est déclarée « other » sur Hugging Face. Ce corpus a été examiné puis exclu : aucun clip synthétique ne figure dans le corpus de phase~1 ni dans les résultats de cet article.
+
+Le \emph{statut inconnu} concerne les sources dont l'origine n'est pas documentée, comme \texttt{Fahd1199/darija-tts}, que nous ne classons pas.
+
+\subsubsection{Corpus de phase~1}
+
+Les statistiques de la phase~1 proviennent de \texttt{reports/dataset\_stats.json} (généré le 5 décembre 2026) et de \texttt{reports/dataset\_stats.md}. Elles portent sur le groupe darija, c'est-à-dire DVOICE et le côté darija de Tachelhiyt-Darija.
 
 \begin{table}[tbp]
-\caption{Corpus de phase~1 (clips au statut \emph{pass}).}
+\caption{Corpus de phase~1, groupe darija (selon \texttt{dataset\_stats.json}).}
 \label{tab:corpus}
 \small
 \begin{tabularx}{\columnwidth}{@{}Xrrrr@{}}
 \toprule
-Source / partition & Clips & Heures & Locuteurs & Durée moyenne (s)\\
+Source & Lignes & Retenues & Signalées & Rejetées\\
 \midrule
-DVOICE (\texttt{unassigned}) & 2\,951 & 3,298 & aucun champ & 4,02\\
-Tachelhiyt-Darija, entraînement & 1\,076 & 0,808 & 13 & --\\
-Tachelhiyt-Darija, validation & 131 & 0,103 & 5 & --\\
-Tachelhiyt-Darija, test & 139 & 0,091 & 7 & --\\
-Tachelhiyt-Darija, total & 1\,346 & 1,003 & 25 & 2,68\\
+DVOICE Darija v1.1 & 2\,991 & 2\,951 & 16 & 24\\
+Tachelhiyt-Darija, côté darija & 1\,386 & 1\,346 & 39 & 1\\
 \midrule
-Total & 4\,297 & 4,301 & 25 & --\\
+Total & 4\,377 & 4\,297 & 55 & 25\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Le tableau~\ref{tab:corpus} n'agrège pas des versions différentes du jeu de données. Le fichier \texttt{dataset\_stats.md} donne 1\,106/135/144 clips pour le côté darija, en incluant les 39 clips signalés (1\,385 lignes au total, soit 1\,346 retenues et 39 signalées) ; le fichier construit donne 1\,076/131/139. Nous retenons le fichier construit et signalons l'écart. La figure~\ref{fig:dur} montre la distribution des durées des deux sources.
+\begin{table}[tbp]
+\caption{Partitions de Tachelhiyt-Darija (côté darija). Les lignes comprennent les retenues et les signalées ; la ligne rejetée n'est pas incluse.}
+\label{tab:split}
+\small
+\begin{tabularx}{\columnwidth}{@{}Xrrr@{}}
+\toprule
+Partition & Lignes & Heures & Locuteurs\\
+\midrule
+Entraînement & 1\,106 & 0,829 & 13\\
+Validation & 135 & 0,107 & 5\\
+Test & 144 & 0,095 & 7\\
+\midrule
+Total & 1\,385 & 1,031 & 25\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=\columnwidth]{figures/duration_hist.pdf}
-\caption{Durée des clips de la phase~1, par source.}
-\label{fig:dur}
-\end{figure}
+Le total de 1\,385 lignes est la somme des 1\,346 retenues et des 39 signalées : la ligne rejetée n'entre pas dans les partitions. Les 25 locuteurs sont ceux du côté darija de Tachelhiyt-Darija. DVOICE ne comporte pas d'identifiant de locuteur : ses 2\,967 lignes (retenues et signalées) sont en partition \texttt{unassigned}, pour 3,315~h.
+
+Le fichier de statistiques indique une durée des clips retenus comprise entre 0,575 et 10,841~s, avec une moyenne de 3,59~s, et un total horaire des clips retenus de 4,346~h. Ces deux dernières valeurs ne concordent pas exactement (4\,297 clips de 3,59~s donnent environ 4,29~h) ; la cause n'est pas identifiée.
+
+Les fréquences d'échantillonnage d'origine sont 44\,100~Hz (2\,317 lignes) et 48\,000~Hz (2\,035 lignes) pour le côté darija ; tous les clips sont convertis en 16~kHz mono PCM\_16.
+
+Le fichier de statistiques signale aussi 1\,421 transcriptions dupliquées parmi les lignes retenues du côté darija. Cela peut créer des recouvrements de texte entre partitions, que nous n'avons pas mesurés.
 
 \subsubsection{Prétraitement et contrôle qualité}
-Chaque clip est converti en WAV 16~kHz mono PCM\_16 ; les fréquences d'origine étaient 44\,100 et 48\,000~Hz. Le pipeline signale les clips écrêtés (\texttt{clipping}, 39 pour Tachelhiyt-Darija) et les clips sans lettres (\texttt{no\_letters}, 16 pour DVOICE), et rejette les doublons audio exacts (24 pour DVOICE) ainsi qu'une transcription factice (\texttt{placeholder\_transcript}, 1 pour Tachelhiyt-Darija). Les métadonnées finales donnent donc, pour Tachelhiyt-Darija, 1\,386 lignes : 1\,346 retenues, 39 signalées et 1 rejetée. Le rapport \texttt{dataset\_stats.md} compte aussi 1\,386 lignes pour le côté tachelhiyt (zgh), dont 1\,127 retenues, 78 signalées et 181 rejetées ; ce côté n'est pas utilisé ici. Un contrôle vérifie qu'un locuteur n'apparaît que dans une seule partition.
+
+Les causes de signalement et de rejet sont : \texttt{clipping} (39 signalées pour Tachelhiyt-Darija), \texttt{no\_letters} (16 signalées pour DVOICE), \texttt{duplicate\_audio\_of} (24 rejetées pour DVOICE et 1 pour Tachelhiyt-Darija), et \texttt{placeholder\_transcript} (1 rejetée pour Tachelhiyt-Darija).
+
+Le pipeline vérifie la partition par locuteur ; cette vérification n'a pas été rejouée pour cet article.
 
 \subsubsection{Normalisation des transcriptions}
-Pour SpeechT5, qui n'accepte que l'alphabet latin, les chiffres sont remplacés par des lettres selon la table \texttt{digit\_map} du fichier \texttt{normalisation.json} du modèle (les nombres ne sont pas épelés en mots). Pour MMS, nous n'avons pas vérifié le traitement exact des caractères absents du vocabulaire. Nous n'avons pas mesuré l'effet de ces normalisations sur la qualité.
 
-\subsubsection{Corpus à l'essai (scratch tier)}
-Un second ensemble, non utilisé pour l'entraînement, contient 45\,187 lignes darija réparties en quatre sources (\texttt{anassdabaghi/tts\_darija}, \texttt{ayoubkirouane/darija-stt-mix}, \texttt{Fahd1199/darija-tts}, \texttt{Snousnou/Moroccan-Darija-ASR}). 44\,962 lignes sont conservées (44,166~h). Aucune de ces sources n'a de licence déclarée, et leurs locuteurs ne sont pas identifiés. Ces données servent seulement de source de phrases pour les tests de temps, à l'exception du jeu de phrases décrit à la section~\ref{sec:proto}.
+Pour SpeechT5, les entrées sont en alphabet latin ; les chiffres sont remplacés selon la table \texttt{digit\_map} du fichier \texttt{normalisation.json} du modèle. Pour MMS, nous n'avons pas vérifié le traitement exact des caractères absents du vocabulaire, ni mesuré l'effet de ces normalisations sur la qualité.
 
+\subsubsection{Corpus exploratoire}
+
+Un second ensemble, non utilisé pour l'entraînement, contient 45\,187 lignes darija réparties en quatre sources (\texttt{anassdabaghi/tts\_darija}, \texttt{ayoubkirouane/darija-stt-mix}, \texttt{Fahd1199/darija-tts}, \texttt{Snousnou/Moroccan-Darija-ASR}). Sur ces lignes, 44\,962 sont retenues (44,166~h). Les licences de ces sources et l'identité de leurs locuteurs ne sont pas vérifiées ici. Ces données servent uniquement de source de phrases pour le protocole de mesure (section~\ref{sec:proto}). Pour \texttt{anassdabaghi/tts\_darija}, la fiche déclare à la fois Apache-2.0 et CC-BY-4.0 ; les audios proviennent de vidéos YouTube dont les droits de redistribution ne sont pas établis.
+
+\subsubsection{Licences et droits}
+\label{sec:licence}
+
+\begin{itemize}
+  \item DVOICE Darija v1.1 : CC-BY-4.0 déclarée sur la carte \texttt{BrunoHays/DVOICEv1.1-Darija} (vérifiée). Confirmation Zenodo non faite.
+  \item Tachelhiyt-Darija : licence MIT déclarée sur la carte \texttt{NoureddineMOR/tachelhiyt-darija} (vérifiée). Les droits sur les enregistrements sources ne sont pas établis.
+  \item DODa : MIT déclarée sur la carte \texttt{atlasia/DODa-audio-dataset} (vérifiée), accès restreint.
+\end{itemize}
+
+Les manifestes des jeux v1.0.0 et v2.0.0 attribuent les lignes DVOICE à \texttt{makiour/dvoice-Darija} avec la licence CC0-1.0. Cette source diffère de celle de la phase~1 et contredit le rapport de découverte des sources, qui indique qu'elle n'a pas été collectée. Ce conflit n'est pas résolu.
+
+Le fait qu'une source ait été téléchargée ou conservée techniquement ne constitue pas une autorisation juridique de l'utiliser pour l'entraînement, la redistribution ou la publication.
+
+\subsubsection{Données personnelles et consentement}
+
+Aucun enregistrement humain produit par le projet n'est inclus dans les résultats. Les identifiants de locuteur sont ceux des sources publiques. Les clés de locuteur de la forme \texttt{anass\_<identifiant YouTube>} associent des vidéos publiques à une clé technique ; elles ne sont pas des noms, mais elles renvoient à des personnes réelles dans des vidéos. Aucune table de correspondance avec une identité n'est publiée. Les coordonnées des auteurs ne sont pas publiées dans cette version.
+
+% --------------------------------------------------
 \subsection{Architecture du système}
 \label{sec:arch}
-La figure~\ref{fig:arch} présente le laboratoire. Les sources passent par le pipeline de préparation, qui produit des audios et des métadonnées. L'interface \texttt{tts\_test\_gui.py} lit une liste de phrases, appelle la fonction \texttt{synthesize} de chaque modèle et renvoie l'audio et les mesures de latence. Le script \texttt{scripts/bench\_models.py} appelle la même fonction pour produire les mesures du tableau~\ref{tab:bench}.
+
+La figure~\ref{fig:arch} présente la plateforme. Les sources passent par le pipeline de préparation, qui produit des audios et des métadonnées. L'interface \texttt{tts\_test\_gui.py} lit une liste de phrases, appelle la fonction \texttt{synthesize} de chaque modèle et renvoie l'audio et les mesures de latence. Le script \texttt{scripts/bench\_models.py} appelle la même fonction pour produire les mesures du tableau~\ref{tab:bench}.
 
 \begin{figure*}[t]
 \centering
@@ -162,7 +315,7 @@ La figure~\ref{fig:arch} présente le laboratoire. Les sources passent par le pi
   box/.style={draw, rounded corners, align=center, font=\scriptsize, minimum height=0.9cm, text width=3.3cm, fill=gray!8},
   arr/.style={-{Stealth[length=2mm]}, thick}
 ]
-\node[box] (src) {Sources\\DVOICE, Tachelhiyt-Darija\\(exclu : Gemini)};
+\node[box] (src) {Sources\\DVOICE, Tachelhiyt-Darija\\(synthétique exclu)};
 \node[box, right=of src] (prep) {Préparation\\16 kHz mono, contrôle qualité,\\dédoublonnage, partitions};
 \node[box, right=of prep] (meta) {Métadonnées\\licence, provenance,\\locuteur};
 \node[box, right=of meta] (gui) {Interface\\\texttt{synthesize(texte, modèle)}};
@@ -176,16 +329,18 @@ La figure~\ref{fig:arch} présente le laboratoire. Les sources passent par le pi
 \draw[arr] (models.west) -- (bench.east);
 \draw[arr] (bench) -- (out);
 \end{tikzpicture}
-\caption{Architecture du laboratoire : préparation, métadonnées, interface commune, modèles et mesures.}
+\caption{Architecture de la plateforme : préparation, métadonnées, interface commune, modèles et mesures.}
 \label{fig:arch}
 \end{figure*}
 
+% --------------------------------------------------
 \subsection{Modèles intégrés}
 \label{sec:models}
-Le tableau~\ref{tab:models} décrit les modèles exécutables sur la machine au moment des mesures. Deux entrées de l'interface, « Habibi-TTS DODA » et « Golha Darija », ne sont pas installées et ne sont donc pas mesurées.
+
+Le tableau~\ref{tab:models} décrit les modèles exécutables sur la machine au moment des mesures. Deux entrées de l'interface, « Habibi-TTS DODA » et « Golha Darija », ne sont pas installées et ne sont pas mesurées.
 
 \begin{table*}[t]
-\caption{Modèles exécutables : environnement, entrée, dépendances et contraintes (versions relevées sur la machine).}
+\caption{Modèles exécutables : environnement, entrée, dépendances et contraintes (versions relevées dans les environnements).}
 \label{tab:models}
 \small
 \begin{tabular}{@{}p{2.4cm}p{3.2cm}p{2.2cm}p{3.6cm}p{3.6cm}@{}}
@@ -193,36 +348,57 @@ Le tableau~\ref{tab:models} décrit les modèles exécutables sur la machine au 
 Modèle & Environnement d'exécution & Entrée & Dépendances & Contraintes\\
 \midrule
 MMS-ara (zero-shot) & Python principal, CPU & Arabe & torch 2.12 ; transformers 4.45.2 & Point de contrôle sous licence CC-BY-NC\\
-DarijaTTS 500M & Environnement \texttt{darijatts}, CPU, précision bf16 & Arabe & torch 2.12 ; transformers 4.46.3 ; outetts 0.3.3 & Lent sur CPU ; codec WavTokenizer\\
-SpeechT5 (voix 1, 2, 3) & Python principal, CPU & Latin (translittération) & transformers 4.45.2 ; un modèle pour les trois voix & Refuse l'arabe ; chiffres transcrits en lettres\\
-Modèle A (VITS, entraîné localement) & Environnement Coqui, sous-processus & Arabe uniquement & coqui-tts 0.27.3 ; transformers 4.45.2 ; torch 2.4.1 & Recharge le point de contrôle de 1~Go à chaque requête ; entraîné sur \texttt{darija\_v2} (43\,722 enregistrements, selon sa configuration)\\
+DarijaTTS 500M & Environnement \texttt{darijatts}, CPU, bf16 & Arabe & torch 2.12 ; transformers 4.46.3 ; outetts 0.3.3 & Lent sur CPU ; codec WavTokenizer\\
+SpeechT5 (voix 1, 2, 3) & Python principal, CPU & Latin (translittération) & transformers 4.45.2 ; un modèle pour les trois voix & L'entrée arabe n'est pas acceptée\\
+Modèle A (VITS, entraîné localement) & Environnement Coqui, sous-processus & Arabe & coqui-tts 0.27.3 ; transformers 4.45.2 ; torch 2.4.1 & Recharge le point de contrôle de 1~Go à chaque requête ; configuration \texttt{darija\_v2}\\
 Habibi-TTS MAR & Environnement \texttt{habibi}, sous-processus & Arabe & habibi-tts 0.1.3 ; torch 2.8.0 ; transformers 5.20.2 & Pic mesuré de 3,39~Go ; le projet indique environ 3~Go de RAM libre\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
+% --------------------------------------------------
 \subsection{Protocole expérimental}
 \label{sec:proto}
-\paragraph{Matériel et système.} Le PC dispose d'un processeur Intel Core i5-1135G7 (4~cœurs physiques, 8~fils d'exécution), de 7,8~Go de mémoire vive, et fonctionne sous Windows~11 Home (version 10.0.26300). Les mesures sont faites sur CPU, avec quatre threads pour PyTorch comme le fixe l'interface, un modèle après l'autre sur la même machine.
 
-\paragraph{Textes.} Pour les modèles à alphabet arabe, nous utilisons les trois premières phrases du jeu seedé de 20 phrases (graine 13) tiré du jeu de test de la phase~1, celles du fichier \texttt{speed.json} ; les mêmes phrases sont utilisées pour MMS, DarijaTTS, le modèle A et Habibi. Pour SpeechT5, qui n'accepte que l'alphabet latin, nous utilisons trois phrases écrites pour ce protocole : « salam, kifach nta? », « wach nta mzyan lyoum? » et « bghit nmchi ldar daba ». Ces phrases ne sont pas les mêmes que les phrases arabes : les temps de SpeechT5 ne se comparent donc qu'en RTF, et seulement de façon indicative.
+\paragraph{Matériel et système.}
+Processeur Intel Core i5-1135G7 (4~cœurs physiques, 8~fils d'exécution), 7,8~Go de mémoire vive, Windows~11 Home (version 10.0.26300). Les mesures sont faites sur CPU, avec quatre threads PyTorch (\texttt{torch.set\_num\_threads(4)} dans l'interface), un modèle après l'autre.
 
-\paragraph{Mesures.} Pour chaque phrase, nous mesurons la latence (temps de synthèse), la durée de l'audio produit, le RTF (latence divisée par durée), la mémoire vive pic du processus et de ses sous-processus (échantillonnée toutes les 50~ms), et le temps total. Les modèles chargés en mémoire (MMS, DarijaTTS, SpeechT5) reçoivent un appel de chauffe qui n'est pas compté. Les modèles en sous-processus (modèle A, Habibi) rechargent leur point de contrôle à chaque appel : leur latence inclut donc ce chargement, ce qui correspond au comportement réel de l'interface.
+\paragraph{Textes.}
+Pour les modèles à alphabet arabe (MMS, DarijaTTS, modèle~A, Habibi), nous utilisons les trois premières phrases d'un échantillon seedé (graine~13) du corpus exploratoire \texttt{anassdabaghi/tts\_darija}, dont les identifiants figurent dans les fichiers \texttt{speed.json}. Les mêmes trois phrases sont utilisées pour les quatre modèles.
 
-\paragraph{Conditions de comparaison.} Les conditions ne sont pas identiques. MMS et SpeechT5 tournent dans l'environnement principal (torch 2.12, transformers 4.45.2) ; DarijaTTS dans \texttt{darijatts} (transformers 4.46.3, sans psutil, avec mesure de la mémoire de crête du processus Windows) ; Model~A dans l'environnement Coqui (coqui-tts 0.27.3, torch 2.4.1) ; Habibi dans \texttt{habibi} (torch 2.8.0, transformers 5.20.2). Model~A et Habibi s'exécutent en sous-processus, chacun rechargeant son point de contrôle ; leur mémoire est mesurée sur l'arbre de processus. Les mesures sont faites avec quatre threads PyTorch. Ces écarts ne sont pas contrôlés et doivent être pris en compte dans toute comparaison.
+Pour SpeechT5, qui n'accepte que l'alphabet latin, nous utilisons trois phrases écrites pour ce protocole : « salam, kifach nta? », « wach nta mzyan lyoum? » et « bghit nmchi ldar daba ». Ces phrases ne sont pas le même contenu que les phrases arabes ; les temps de SpeechT5 ne se comparent donc qu'à titre indicatif.
 
+\paragraph{Mesures.}
+Pour chaque phrase : latence (temps de synthèse), durée de l'audio produit, RTF (latence divisée par la durée), mémoire vive pic du processus et de ses sous-processus (échantillonnée toutes les 50~ms), et temps total. Pour les modèles chargés en mémoire (MMS, DarijaTTS, SpeechT5), un premier appel de chauffe charge le modèle et n'est pas compté.
+
+Le modèle~A et Habibi s'exécutent en sous-processus et rechargent leur point de contrôle à chaque appel : leur latence inclut le démarrage du sous-processus et le chargement du modèle. Leur RTF mesure donc le coût de bout en bout de l'appel dans l'interface, et non le seul calcul du réseau.
+
+\paragraph{Conditions de comparaison.}
+Les conditions ne sont pas identiques : environnements, versions de bibliothèques, modes d'exécution (en processus ou sous-processus) et textes diffèrent. Les résultats forment donc une comparaison descriptive des configurations dans leur mode d'intégration actuel, et non un classement de la vitesse intrinsèque des réseaux.
+
+\paragraph{Écoute exploratoire.}
+Après la génération, les sorties des sept configurations ont été écoutées pour relever l'intelligibilité, le naturel, la prononciation et les bruits ou instabilités. L'écoute a été faite par un seul auditeur, sans aveugle, sans échelle normalisée et sans contrôle du niveau sonore ni de l'ordre de présentation. Elle ne produit donc pas de score MOS.
+
+% ==================================================
 \subsection{Métriques}
 \label{sec:metrics}
-Le \textbf{RTF} est le rapport entre le temps de synthèse $t_s$ et la durée audio $d$ : $\mathrm{RTF} = t_s / d$. Un RTF inférieur à 1 signifie une synthèse plus rapide que le temps réel. La \textbf{latence} est $t_s$ en secondes. La \textbf{mémoire vive pic} est le maximum, pendant l'appel, de la mémoire résidente du processus et de ses enfants. Le \textbf{taux d'échec} est le nombre de générations en erreur divisé par le nombre de tentatives.
+% ==================================================
 
-Les métriques suivantes ne sont \emph{pas} mesurées dans cet article. Le \textbf{WER} et le \textbf{CER} exigent des transcriptions de référence alignées sur les audios synthétisés et un ASR fiable pour le darija, dont le laboratoire ne dispose pas. Le \textbf{MOS} exige un panel d'auditeurs natifs suivant la recommandation ITU-T P.800~\cite{itu2016p800} ; aucun panel n'a été organisé.
+Le \textbf{RTF} est le rapport entre le temps de synthèse $t_s$ et la durée audio $d$ :
+\[
+\mathrm{RTF} = \frac{t_s}{d}.
+\]
+Un RTF inférieur à 1 signifie une synthèse plus rapide que le temps réel. La \textbf{latence} est $t_s$ en secondes. La \textbf{mémoire vive pic} est le maximum, pendant l'appel, de la mémoire résidente du processus et de ses enfants. Le \textbf{taux d'échec} est le nombre de générations en erreur divisé par le nombre de tentatives.
 
+Le \textbf{WER} et le \textbf{CER} ne sont pas mesurés : ils exigent des transcriptions de référence alignées et un ASR fiable pour le darija, que la plateforme ne fournit pas. Le \textbf{MOS} n'est pas mesuré : il exige un panel d'auditeurs suivant un protocole défini, conformément à l'ITU-T P.800~\cite{itu2016p800}. Aucun panel n'a été organisé.
+
+% ==================================================
 \section{Résultats expérimentaux}
 \label{sec:exp}
-\subsection{Tableau A : statistiques des corpus}
-Le tableau~\ref{tab:corpus} (section~\ref{sec:data}) donne le nombre de clips, de locuteurs et de durées. Les 55 clips en revue et les 25 lignes rejetées de la phase~1 ne figurent pas dans ces statistiques.
+% ==================================================
 
-\subsection{Tableau B : comparaison des modèles}
+\subsection{Coût d'exécution des modèles}
+
 Le tableau~\ref{tab:bench} résume trois phrases par configuration. Les médianes portent donc sur trois valeurs : elles donnent un ordre de grandeur, non une distribution.
 
 \begin{table*}[t]
@@ -238,15 +414,21 @@ DarijaTTS 500M & 3/3 & 6,76 & 12,85 & 29,84 & 2\,561 & arabe\\
 SpeechT5 voix 1 & 3/3 & 8,38 & 0,865 & 2,60 & 1\,094 & latin\\
 SpeechT5 voix 2 & 3/3 & 7,26 & 0,666 & 1,56 & 1\,123 & latin\\
 SpeechT5 voix 3 & 3/3 & 8,61 & 0,824 & 2,35 & 1\,138 & latin\\
-Modèle A (VITS) & 3/3 & 8,02 & 7,10 & 19,37 & 2\,708 & arabe\\
+Modèle A (VITS, entraîné localement) & 3/3 & 8,02 & 7,10 & 19,37 & 2\,708 & arabe\\
 Habibi-TTS MAR & 3/3 & 11,05 & 43,65 & 164,21 & 3\,390 & arabe\\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
-Ces valeurs proviennent de \texttt{paper/data/aggregate\_models.csv}, calculé à partir de \texttt{bench\_main.csv} et \texttt{bench\_darijatts.csv}. Le RTF de DarijaTTS varie d'une exécution à l'autre : une première exécution, avant la correction de la mesure de mémoire, donnait 9,46 à 10,04 (exécution dont le CSV n'est pas conservé dans le projet) ; la mesure retenue donne 12,51 à 13,17. Le RTF de Habibi-TTS MAR est proche de l'ordre de grandeur annoncé par le projet (environ 40 fois le temps réel). Une mesure isolée sur une phrase très courte (1,6~s d'audio) donnait 119 fois le temps réel (mesure exploratoire dont le CSV n'est pas conservé), ce qui montre le poids du chargement du point de contrôle dans un petit échantillon.
+Ces valeurs proviennent de \texttt{paper/data/aggregate\_models.csv}, calculé à partir de \texttt{bench\_main.csv} et \texttt{bench\_darijatts.csv}. Les durées audio totales diffèrent d'un modèle à l'autre pour les mêmes textes ; nous n'avons pas vérifié par alignement si cela vient de la durée de sortie ou d'une troncature.
 
-Les figures~\ref{fig:rtf}, \ref{fig:lat} et \ref{fig:ram} illustrent le tableau~\ref{tab:bench}. Le RTF (figure~\ref{fig:rtf}) sépare les configurations en deux groupes : MMS-ara et SpeechT5 synthétisent plus vite que le temps réel, tandis que le modèle A, DarijaTTS et Habibi sont plus lents. La figure~\ref{fig:ram} montre que la mémoire vive pic va de 0,47~Go pour MMS à 3,39~Go pour Habibi, sur un PC de 7,8~Go ; cette dernière valeur est cohérente avec l'exigence de 3~Go de RAM libre signalée par le projet.
+La mesure de mémoire de DarijaTTS a été corrigée après une première série dont le fichier de résultats n'est pas conservé ; nous ne rapportons pas ces valeurs antérieures.
+
+Les RTF et latences du modèle~A et de Habibi incluent le démarrage du sous-processus et le rechargement du point de contrôle. Ils ne doivent pas être interprétés comme le seul temps de calcul des réseaux.
+
+Selon le protocole mesuré, MMS-ara et SpeechT5 ont un RTF inférieur à 1 ; le modèle~A, DarijaTTS et Habibi ont un RTF supérieur à 1. Cette comparaison reste indicative, car le cycle de vie des modèles et les environnements diffèrent.
+
+Les figures~\ref{fig:rtf}, \ref{fig:lat} et \ref{fig:ram} illustrent ces résultats. La mémoire vive pic va de 0,47~Go (MMS) à 3,39~Go (Habibi) sur un PC de 7,8~Go ; cette dernière valeur est compatible avec l'exigence de 3~Go de RAM libre signalée par le projet.
 
 \begin{figure}[tbp]
 \centering
@@ -270,10 +452,43 @@ Les figures~\ref{fig:rtf}, \ref{fig:lat} et \ref{fig:ram} illustrent le tableau~
 \end{figure}
 
 \subsection{Mesures complémentaires sur MMS}
-Deux exécutions antérieures de MMS sur un échantillon seedé plus large (graine 13) donnent : 10 phrases (40,7~s d'audio) avec un RTF médian de 0,224 et une latence médiane de 0,885~s ; 20 phrases (86,4~s d'audio) avec un RTF médian de 0,209 et une latence médiane de 0,982~s. Ces médianes suivent la convention du script d'évaluation, qui prend la valeur haute pour un nombre pair d'échantillons ; la médiane standard des 10 phrases vaut 0,217. Le RTF observé va de 0,183 à 0,297 sur les 10 phrases et de 0,191 à 0,296 sur les 20. Les deux échantillons ne sont pas nécessairement emboîtés, car la graine est la même mais les tailles diffèrent.
 
-\subsection{Tableau C : résultats des tests}
-Le tableau~\ref{tab:tests} rapporte les tests logiciels et les tests de génération. Ce sont des tests de fonctionnement : ils ne disent rien de la qualité sonore.
+Deux échantillons seedés (graine~13) de MMS, issus des fichiers \texttt{speed.json}, donnent :
+
+\begin{itemize}
+  \item 10 phrases (40,7~s d'audio) : RTF médian de 0,224 et latence médiane de 0,885~s dans le fichier ; la médiane standard des 10 RTF vaut 0,217 ;
+  \item 20 phrases (86,4~s d'audio) : RTF médian de 0,209 et latence médiane de 0,982~s.
+\end{itemize}
+
+Le fichier \texttt{speed.json} des 10 phrases prend la valeur haute pour un nombre pair d'échantillons ; c'est pourquoi sa valeur (0,224) diffère de la médiane standard (0,217). Le RTF individuel va de 0,183 à 0,297 sur les 10 phrases et de 0,191 à 0,296 sur les 20.
+
+\subsection{Écoute exploratoire des sorties}
+\label{sec:perceptual}
+
+Le tableau~\ref{tab:perceptual} synthétise les observations auditives d'un seul auditeur.
+
+\begin{table*}[t]
+\caption{Observations qualitatives d'un seul auditeur sur les sept configurations.}
+\label{tab:perceptual}
+\small
+\begin{tabular}{@{}p{2.5cm}p{3.2cm}p{3.1cm}p{5.8cm}@{}}
+\toprule
+Configuration & Intelligibilité observée & Naturel de la voix & Observations\\
+\midrule
+MMS-ara & Bonne compréhension globale & Relativement robotique & Paroles globalement compréhensibles ; voix au caractère robotique.\\
+DarijaTTS 500M & Très faible & Non satisfaisant & Voix faible, avec quelques artefacts de bruit.\\
+SpeechT5 -- voix 1 & Bonne & Légèrement robotique & Prononciation globalement bonne ; débit ou démarrage de certaines paroles retardé ; bruit perceptible.\\
+SpeechT5 -- voix 2 & Bonne & Bonne & Jugée satisfaisante, avec un léger bruit résiduel.\\
+SpeechT5 -- voix 3 & Bonne dans l'ensemble & Bonne & Certains mots mal prononcés ; retard et bruit moins marqués que pour les autres voix.\\
+Modèle A (VITS) & Très faible & Très robotique, voix grave & Sorties proches d'une approximation mélodique des mots ; oscillations audibles.\\
+Habibi-TTS MAR & Bonne & Proche d'une voix humaine & Jugée naturelle et satisfaisante ; aucune difficulté majeure relevée.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Ces observations montrent un contraste entre coût de calcul et appréciation auditive : MMS-ara a le RTF le plus faible mais une voix robotique, tandis que Habibi-TTS MAR, jugé le plus naturel, a le coût de bout en bout le plus élevé. Ces constats restent préliminaires : un seul auditeur, pas d'écoute en aveugle, et des phrases d'entrée différentes pour SpeechT5.
+
+\subsection{Tests logiciels et générations}
 
 \begin{table}[tbp]
 \caption{Tests logiciels et tests de génération.}
@@ -283,44 +498,69 @@ Le tableau~\ref{tab:tests} rapporte les tests logiciels et les tests de généra
 \toprule
 Type de test & Exécutés & Réussis & Échecs\\
 \midrule
-Tests unitaires (\texttt{pytest -q tests}) & 44 & 44 & 0\\
+Tests unitaires (\texttt{pytest -q tests}), projet local & 44 & 44 & 0\\
 Générations de la mesure de référence (7 configurations $\times$ 3 phrases) & 21 & 21 & 0\\
 Générations des exécutions MMS (10 et 20 phrases) & 30 & 30 & 0\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Au total, 51 générations ont été tentées sans échec, soit un taux d'échec de 0 sur ce protocole. Ce taux ne couvre que les phrases testées et ne prouve pas l'absence d'échecs sur d'autres textes.
+Sur 51 générations tentées, aucune n'a échoué ; ce taux ne couvre que les phrases testées. Sur un clone du dépôt sans le dossier \texttt{models/}, 31 tests réussissent et deux fichiers de tests échouent à l'import (\texttt{test\_build\_final\_v4.py} et \texttt{test\_zero\_shot\_gui.py}), car le code lit le vocabulaire du modèle à l'import.
 
+% ==================================================
 \section{Discussion}
-\subsection{Bilan des résultats}
-Pour la partie technique, le laboratoire atteint les objectifs O1 à O5. Le corpus de 4\,297 clips est constitué avec une traçabilité par ligne, la séparation des locuteurs est vérifiée sur le sous-corpus Tachelhiyt-Darija, et les sept configurations s'exécutent dans une interface commune avec un script de mesure reproductible.
+% ==================================================
 
-Sur le coût d'inférence, le contraste est net. MMS-ara et SpeechT5 synthétisent plus vite que le temps réel avec moins de 1,2~Go de mémoire vive. Le modèle A est environ 7 fois plus lent que le temps réel, DarijaTTS environ 13 fois, et Habibi-TTS MAR environ 44 fois, avec la plus forte empreinte mémoire (3,39~Go). Ces chiffres ne permettent pas de désigner un modèle « meilleur » : ils mesurent le coût, non la qualité. Sur cet échantillon, seuls MMS-ara et SpeechT5 ont un RTF inférieur à 1. Cela ne qualifie que le coût de calcul : rien ici ne permet de juger l'intelligibilité ni la qualité perçue.
+Pour la partie technique, O1, O3, O4 et O5 sont réalisés dans le périmètre décrit. O2 est partiellement atteint, car plusieurs licences restent non confirmées. O6 est abordé par une écoute exploratoire, pas par une évaluation perceptuelle normalisée.
 
-Les difficultés rencontrées sont de deux ordres. Techniques d'abord : l'interface lisait un fichier de phrases mal encodé, et la mesure de mémoire de DarijaTTS renvoyait 0 avant correction. Méthodologiques ensuite : les licences de plusieurs sources restent inconnues, et la séparation par locuteur n'est pas possible pour DVOICE. Ces points limitent la portée de tout résultat de qualité, qu'on ne peut pas produire sans transcriptions de référence ni auditeurs.
+Sur le coût d'inférence, le contraste est net. MMS-ara et SpeechT5 synthétisent plus vite que le temps réel avec moins de 1,2~Go de mémoire vive. Le modèle~A est environ 7 fois plus lent que le temps réel, DarijaTTS environ 13 fois, et Habibi-TTS MAR environ 44 fois, avec la plus forte empreinte mémoire (3,39~Go). Ces chiffres mesurent le coût, non la qualité.
 
-Pour le TTS du darija, un laboratoire sans GPU peut décrire le coût et la traçabilité de ses données, mais il ne peut pas encore classer les modèles par qualité. Cette question reste ouverte.
+L'écoute exploratoire montre que la rapidité ne garantit pas un rendu naturel : MMS-ara est compréhensible mais robotique, tandis que Habibi-TTS MAR, le plus lent, est jugé le plus naturel par l'unique auditeur. DarijaTTS et le modèle~A sont les moins intelligibles dans l'écoute réalisée. Ces appréciations ne sont pas des résultats MOS et ne permettent pas de classement général.
 
-\subsection{Limites de notre approche}
-Plusieurs limites sont propres au projet. Le corpus est modeste (4,301~h) et déséquilibré : DVOICE n'a pas de champ locuteur, et le sous-corpus avec locuteurs ne compte que 25 locuteurs. Les licences du côté darija de Tachelhiyt-Darija et de plusieurs sources ne sont pas confirmées ; leur utilisation a été décidée par le projet, et leurs lignes portent un statut qui permet de les retirer. La machine dispose de 7,8~Go de RAM et de 4 cœurs : les modèles lourds ne tournent qu'un à la fois.
+\subsection{Limites}
 
-Le protocole de mesure est limité. Il ne compte que trois phrases par configuration, les médianes sont donc peu stables, et le RTF de DarijaTTS a varié de 9,5 à 13 entre deux exécutions. Les environnements diffèrent d'un modèle à l'autre (versions de transformers, sous-processus, threads). L'absence de WER, de CER et de MOS signifie qu'aucune qualité ne peut être affirmée. Les phrases latines de SpeechT5 ne sont pas le même contenu que les phrases arabes, ce qui interdit de comparer la qualité de SpeechT5 à celle des autres modèles.
+\begin{itemize}
+  \item \textbf{Corpus.} Le corpus de phase~1 compte 4\,297 clips retenus, avec 25 locuteurs seulement dans le côté darija de Tachelhiyt-Darija. DVOICE n'a pas de locuteur. Les fichiers de métadonnées finales présents dans le projet (\texttt{data/processed/tts\_final} et \texttt{tts\_final\_v2}) ne sont pas ceux de la phase~1 ; ils décrivent les jeux v1.0.0 et v2.0.0, qui contiennent DODa.
+  \item \textbf{Licences.} La confirmation Zenodo de DVOICE et les droits sur les enregistrements de Tachelhiyt-Darija ne sont pas établis ; le conflit DVOICE des manifestes v1/v2 reste ouvert (section~\ref{sec:licence}).
+  \item \textbf{Mesures.} Trois phrases par configuration ; les médianes sont peu stables. Les environnements, les modes d'exécution et les textes diffèrent d'un modèle à l'autre.
+  \item \textbf{Qualité.} Sans WER, CER ni MOS, aucune qualité n'est établie de manière objective ou normalisée. L'écoute est individuelle, exploratoire et non aveugle.
+  \item \textbf{Modèle A.} Son entraînement utilise le jeu \texttt{darija\_v2}. Nous n'avons pas établi si ce jeu recoupe le corpus de phase~1 (DVOICE est présent dans les deux contextes) ; le fichier local de configuration ne donne que le nom du jeu.
+  \item \textbf{Clones.} Sans le dossier \texttt{models/}, deux fichiers de tests échouent à l'import.
+  \item \textbf{Transcriptions.} 1\,421 transcriptions dupliquées parmi les lignes retenues du côté darija, et 875 pour le côté tachelhiyt non utilisé ; l'effet sur les partitions n'est pas mesuré.
+  \item \textbf{Cohérence des chiffres.} La moyenne de 3,59~s et le total de 4,346~h ne concordent pas exactement ; la cause n'est pas identifiée.
+\end{itemize}
 
-Le fichier \texttt{sentences.csv} du dossier d'évaluation contient du texte arabe doublement encodé, et l'interface l'affichait sous forme illisible. Nous avons écrit une copie propre (\texttt{reports/gui\_sentences.csv}), que l'interface lit désormais ; le fichier d'origine n'a pas été modifié, car un décodage inverse n'est pas fiable pour tous les caractères.
+\subsection{Étude d'ablation (non réalisée)}
 
-Enfin, certaines limites concernent les travaux cités, non le projet : leurs évaluations portent sur d'autres langues ou d'autres corpus, et leurs résultats ne se transposent pas directement au darija.
+Aucune étude d'ablation n'a été réalisée. Le protocole envisagé mesurerait l'effet, sur le corpus obtenu, de la normalisation des transcriptions, du filtrage des clips signalés, de la validation des locuteurs et de la séparation par locuteur comparée à une séparation par clip. Cette étude porterait sur le pipeline de données, non sur l'architecture des modèles.
 
-\subsection{Étude d'ablation (expérimentation future)}
-Aucune étude d'ablation n'a été réalisée ; nous décrivons ici le protocole prévu, sans résultat. Il s'agirait de mesurer l'influence de composantes du pipeline : (a) la normalisation des transcriptions, (b) le filtrage des clips signalés, (c) la validation des locuteurs, (d) la séparation par locuteur comparée à une séparation par clip. Pour chaque variante, on retirerait une seule composante et l'on comparerait le corpus obtenu et, si un protocole de qualité est disponible, les métriques de la section~\ref{sec:metrics}. Cette étude porte sur le pipeline de données ; elle ne constitue pas une ablation d'architecture, qui exigerait d'entraîner des variantes du modèle, ce que le projet n'a pas fait.
+% ==================================================
+\section{Disponibilité des données et du code}
+% ==================================================
 
+Le code, les configurations, les scripts, les tests, le rapport et l'article sont dans le dépôt \texttt{DonHaytam/Darija-TTS}. L'audio et les données brutes ne sont pas publiés. Les poids des modèles ne sont pas publiés : MMS, DarijaTTS et le codec WavTokenizer se téléchargent depuis Hugging Face, les poids Habibi sont sur la branche \texttt{habibi-interface} (Git LFS), et SpeechT5 et le modèle~A restent locaux. Le fichier \texttt{DATA\_LICENSE\_AND\_CONSENT.md} décrit les licences et le statut de consentement.
+
+% ==================================================
 \section{Conclusion et perspectives}
-Nous avons décrit un laboratoire de synthèse vocale pour le darija marocain, avec un corpus de 4\,297 clips traçable, une interface commune pour cinq familles de modèles et des mesures de temps et de mémoire sur CPU. Les principales contributions sont l'inventaire des licences, le pipeline de préparation et le script de mesure. Les mesures montrent un écart d'environ 170 fois entre MMS-ara (RTF 0,25) et Habibi-TTS MAR (RTF 43,7), et une mémoire vive allant de 0,47 à 3,39~Go. Les limites restantes sont l'absence de WER, de CER et de MOS, la taille du corpus et les licences incertaines.
+% ==================================================
 
-Les perspectives sont : enrichir le corpus et la diversité des locuteurs ; affiner les modèles sur les données du projet ; organiser une évaluation perceptuelle auprès de locuteurs natifs selon la recommandation P.800 ; mesurer le WER et le CER avec un ASR fiable pour le darija ; optimiser l'inférence sur CPU ; et développer un benchmark TTS adapté au darija, avec des phrases, des protocoles et des métriques partagés.
+Nous avons décrit une plateforme expérimentale de synthèse vocale pour le darija marocain : un corpus de 4\,297 clips retenus traçable, une interface commune pour cinq familles de modèles, et des mesures de temps et de mémoire sur CPU.
 
+Les RTF médians vont de 0,252 (MMS-ara) à 43,65 (Habibi-TTS MAR), et la mémoire vive pic maximale va de 467~Mo à 3\,390~Mo. Ces valeurs ne sont pas des mesures de vitesse intrinsèque, car les conditions de chargement et d'exécution diffèrent.
+
+L'écoute exploratoire d'un seul auditeur suggère que MMS-ara est compréhensible mais robotique, que les trois voix SpeechT5 diffèrent, que DarijaTTS 500M et le modèle~A sont difficilement intelligibles, et que Habibi-TTS MAR est le plus naturel. Ces observations ne constituent ni un MOS ni un classement généralisable.
+
+Les perspectives sont : résoudre les conflits de licence ; documenter les données d'entraînement de SpeechT5 et de \texttt{darija\_v2} ; organiser une évaluation perceptuelle selon un protocole inspiré de P.800 ; mesurer le WER et le CER avec un ASR fiable pour le darija ; et étendre le protocole de mesure du temps au-delà de trois phrases.
+
+% ==================================================
 \section*{Remerciements}
+% ==================================================
+
 Les auteurs remercient leur encadrant, le Professeur Mohamed-Amine Chadi, pour son encadrement.
+
+% ==================================================
+% Bibliography
+% ==================================================
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
