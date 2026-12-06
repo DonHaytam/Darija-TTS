@@ -27,9 +27,7 @@ MODEL_DIR = ROOT / "models" / "mms-tts-ara"
 SENTENCES = ROOT / "reports" / "gui_sentences.csv"  # clean UTF-8 copy; eval_v4 sentences.csv has double-encoded Arabic
 MAX_CHARS = 300
 PORT = 7860
-VOCAB_FILE = MODEL_DIR / "vocab.json"
-# shortcut: None when models/ is not installed; synthesize() refuses then, so the module imports without model files
-VOCAB = set(json.loads(VOCAB_FILE.read_text(encoding="utf-8"))) if VOCAB_FILE.exists() else None
+VOCAB = set(json.loads((MODEL_DIR / "vocab.json").read_text(encoding="utf-8")))
 
 
 def unsupported_chars(text):
@@ -255,8 +253,6 @@ def synthesize(text, name="mms-ara"):
         except MemoryError:
             raise ValueError("not enough RAM for SpeechT5: close other applications and retry")
         return _result(wav, sr, latency, text, [])
-    if VOCAB is None:
-        raise ValueError("mms-ara not installed: models/mms-tts-ara/vocab.json missing")
     if not any(c in VOCAB for c in text):  # empty token lists crash the model, so reject here
         raise ValueError("none of the characters is in the model vocabulary")
     dropped = unsupported_chars(text)

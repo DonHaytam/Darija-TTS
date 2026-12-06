@@ -2,7 +2,7 @@
   "generated_at_utc": "2026-12-05T10:49:11.305629+00:00",
   "args": {
     "config": "<scratchpad>/scratch_available.json",
-    "raw": "D:\\claudeProject\\tts_darija\\data\\raw",
+    "raw": "data\\raw",
     "out": "data/scratch_tier",
     "report_dir": "reports/scratch",
     "limit": 0
