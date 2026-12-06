@@ -77,6 +77,7 @@ def meta():
     return rows, cols
 
 
+@pytest.mark.data
 def test_v2_release_files_exist():
     for name in (
         "metadata.csv", "speakers.csv", "speaker_profiles.csv",
@@ -89,6 +90,7 @@ def test_v2_release_files_exist():
         assert (SPLITS / f"{split}.csv").is_file()
 
 
+@pytest.mark.data
 def test_v2_metadata_schema(meta):
     rows, cols = meta
     assert cols == V1_COLUMNS + EXTRA_COLUMNS + ENRICH_COLUMNS
@@ -98,6 +100,7 @@ def test_v2_metadata_schema(meta):
     assert len(rows) > 4745, "v2 doit contenir plus que v1"
 
 
+@pytest.mark.data
 def test_v2_metadata_required_fields(meta):
     rows, _ = meta
     for r in rows:
@@ -107,6 +110,7 @@ def test_v2_metadata_required_fields(meta):
             assert r[field] != "", f"{field} vide pour {r['sample_id']}"
 
 
+@pytest.mark.data
 def test_v2_text_normalization_present(meta):
     rows, _ = meta
     for r in rows:
@@ -114,6 +118,7 @@ def test_v2_text_normalization_present(meta):
         assert r["text_tts"].strip(), r["sample_id"]
 
 
+@pytest.mark.data
 def test_v2_duration_bounds(meta):
     rows, _ = meta
     for r in rows:
@@ -121,6 +126,7 @@ def test_v2_duration_bounds(meta):
         assert 0.55 <= d <= 15.05, (r["sample_id"], d)
 
 
+@pytest.mark.data
 def test_v2_audio_files_exist(meta):
     rows, _ = meta
     files = {p.name for p in (V2 / "audio").glob("*.wav")}
@@ -130,6 +136,7 @@ def test_v2_audio_files_exist(meta):
     )
 
 
+@pytest.mark.data
 def test_v2_audio_readable_sample(meta):
     rows, _ = meta
     rng = random.Random(1234)
@@ -144,6 +151,7 @@ def test_v2_audio_readable_sample(meta):
         assert abs(duration - float(r["duration_seconds"])) < 0.05, r["sample_id"]
 
 
+@pytest.mark.data
 def test_v2_no_duplicate_audio(meta):
     rows, _ = meta
     hashes = [r["audio_sha256"] for r in rows]
@@ -151,6 +159,7 @@ def test_v2_no_duplicate_audio(meta):
     assert len(hashes) == len(set(hashes))
 
 
+@pytest.mark.data
 def test_v2_no_duplicate_text(meta):
     rows, _ = meta
     hashes = [r["text_hash"] for r in rows]
@@ -158,6 +167,7 @@ def test_v2_no_duplicate_text(meta):
     assert len(hashes) == len(set(hashes))
 
 
+@pytest.mark.data
 def test_v2_manifest_matches_metadata(meta):
     rows, _ = meta
     manifest = read_jsonl(V2 / "manifest.jsonl")
@@ -175,6 +185,7 @@ def test_v2_manifest_matches_metadata(meta):
     assert {m["sample_id"] for m in manifest} == set(by_id)
 
 
+@pytest.mark.data
 def test_v2_checksums():
     checksums = json.loads((V2 / "checksums.json").read_text(encoding="utf-8"))
     assert checksums
@@ -184,6 +195,7 @@ def test_v2_checksums():
         assert sha256_file(path) == expected, f"checksum invalide: {rel}"
 
 
+@pytest.mark.data
 def test_v2_statistics_consistent(meta):
     rows, _ = meta
     stats = json.loads((V2 / "statistics.json").read_text(encoding="utf-8"))
@@ -197,6 +209,7 @@ def test_v2_statistics_consistent(meta):
     assert sum(v["utterances"] for v in stats["speakers"].values()) == len(rows)
 
 
+@pytest.mark.data
 def test_v2_speakers_file_consistent(meta):
     rows, _ = meta
     speakers, cols = read_csv(V2 / "speakers.csv")
@@ -212,6 +225,7 @@ def test_v2_speakers_file_consistent(meta):
     assert {s["speaker_id"] for s in speakers} == ids
 
 
+@pytest.mark.data
 def test_v2_speaker_profiles_consistent(meta):
     rows, _ = meta
     profiles, cols = read_csv(V2 / "speaker_profiles.csv")
@@ -241,6 +255,7 @@ def test_v2_speaker_profiles_consistent(meta):
     assert unknown["verification_status"] == "not_verified"
 
 
+@pytest.mark.data
 def test_v2_speaker_groups_consistent(meta):
     rows, _ = meta
     groups, cols = read_csv(V2 / "speaker_groups.csv")
@@ -262,6 +277,7 @@ def test_v2_speaker_groups_consistent(meta):
     assert sum(int(g["utterance_count"]) for g in groups) == len(rows)
 
 
+@pytest.mark.data
 def test_v2_acoustic_values_sane(meta):
     rows, _ = meta
     statuses = {
@@ -288,6 +304,7 @@ def test_v2_acoustic_values_sane(meta):
             assert float(r["acoustic_speaking_rate_wps"]) > 0.0
 
 
+@pytest.mark.data
 def test_v2_no_invented_speakers(meta):
     rows, _ = meta
     v1_rows, _ = read_csv(V1 / "metadata.csv")
@@ -300,6 +317,7 @@ def test_v2_no_invented_speakers(meta):
             assert r["speaker_accent"] == "unknown", r["sample_id"]
 
 
+@pytest.mark.data
 def test_v2_enrichment_documented(meta):
     rows, cols = meta
     stats = json.loads((V2 / "statistics.json").read_text(encoding="utf-8"))
@@ -329,6 +347,7 @@ def test_v2_splits_unchanged():
         assert sha256_file(SPLITS / name) == entry["sha256"], name
 
 
+@pytest.mark.data
 def test_v2_version_consistent(meta):
     rows, _ = meta
     stats = json.loads((V2 / "statistics.json").read_text(encoding="utf-8"))
@@ -340,6 +359,7 @@ def test_v2_version_consistent(meta):
     assert version["frozen"] is True
 
 
+@pytest.mark.data
 def test_v2_consent_and_license_fields(meta):
     rows, _ = meta
     allowed = {"not_applicable_public_dataset", "pending_documented_consent",
@@ -351,6 +371,7 @@ def test_v2_consent_and_license_fields(meta):
         assert r["access_conditions"].strip(), r["sample_id"]
 
 
+@pytest.mark.data
 def test_v2_source_text_flag_consistency(meta):
     rows, _ = meta
     for r in rows:
@@ -360,6 +381,7 @@ def test_v2_source_text_flag_consistency(meta):
             assert r["text_verified"] == "true", r["sample_id"]
 
 
+@pytest.mark.data
 def test_v2_v1_rows_preserved(meta):
     rows, _ = meta
     v1_rows, _ = read_csv(V1 / "metadata.csv")
@@ -370,6 +392,7 @@ def test_v2_v1_rows_preserved(meta):
         assert by_id[r["sample_id"]]["text_original"] == r["text_original"]
 
 
+@pytest.mark.data
 def test_v2_splits_cover_all_once(meta):
     rows, _ = meta
     seen = []
@@ -381,6 +404,7 @@ def test_v2_splits_cover_all_once(meta):
     assert set(seen) == {r["sample_id"] for r in rows}
 
 
+@pytest.mark.data
 def test_v2_splits_are_disjoint(meta):
     rows, _ = meta
     groups = {}
@@ -416,6 +440,7 @@ def test_v2_splits_ratios():
     assert stats["checks"]["text_hash_overlap"] == 0
 
 
+@pytest.mark.data
 def test_v1_release_unchanged():
     checksums = json.loads((V1 / "checksums.json").read_text(encoding="utf-8"))
     assert checksums

@@ -1,5 +1,6 @@
 """Validation tests for the canonical final dataset."""
 from __future__ import annotations
+import pytest
 import csv, json, os, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -7,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs" / "tts_final"
 
+@pytest.mark.data
 def test_metadata_exists_and_schema():
     p = OUT / "metadata.csv"
     assert p.exists()
@@ -19,6 +21,7 @@ def test_metadata_exists_and_schema():
         assert (r["text_normalized"] or "").strip()
         assert (r["audio_path"] or "").strip()
 
+@pytest.mark.data
 def test_audio_files_exist():
     rows = list(csv.DictReader(open(OUT / "metadata.csv", encoding="utf-8-sig")))
     missing = 0
@@ -40,12 +43,14 @@ def test_no_sample_overlap_across_splits():
             assert r["sample_id"] not in ids
             ids.add(r["sample_id"])
 
+@pytest.mark.data
 def test_statistics_match():
     stats = json.load(open(OUT / "statistics.json", encoding="utf-8"))
     rows = list(csv.DictReader(open(OUT / "metadata.csv", encoding="utf-8-sig")))
     assert stats["total_utterances"] == len(rows)
     assert stats["total_utterances"] == 4745
 
+@pytest.mark.data
 def test_speakers_csv():
     rows = list(csv.DictReader(open(OUT / "speakers.csv", encoding="utf-8-sig")))
     assert len(rows) == 8

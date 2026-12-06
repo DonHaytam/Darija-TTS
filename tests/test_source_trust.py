@@ -21,6 +21,7 @@ def read_csv(path: Path):
         return list(r), list(r.fieldnames or [])
 
 
+@pytest.mark.data
 def test_source_trusted_acceptance_counts():
     rows, _ = read_csv(SOURCE_TRUSTED_META)
     stats = json.loads((SOURCE_TRUSTED_DIR / "statistics.json").read_text(encoding="utf-8"))
@@ -35,6 +36,7 @@ def test_source_trusted_acceptance_counts():
     assert stats["policy"] == "source_trusted_bulk_acceptance_v1"
 
 
+@pytest.mark.data
 def test_source_trusted_not_authorized_for_training():
     auth_rows, _ = read_csv(AUTHORIZED_META)
     auth_ids = {r["sample_id"] for r in auth_rows}
@@ -43,6 +45,7 @@ def test_source_trusted_not_authorized_for_training():
     assert st_ids.isdisjoint(auth_ids), "les enregistrements source-trusted ne doivent pas entrer dans le training autorise"
 
 
+@pytest.mark.data
 def test_source_trusted_preserves_original_transcript_and_audio():
     v2_rows, _ = read_csv(V2_META)
     v2_by_id = {r["sample_id"]: r for r in v2_rows}
