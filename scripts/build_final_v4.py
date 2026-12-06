@@ -32,7 +32,9 @@ def normalize(text):
     return re.sub(r"\s+", " ", t).strip()
 
 
-MODEL_VOCAB = set(json.loads((ROOT / "models" / "mms-tts-ara" / "vocab.json").read_text(encoding="utf-8")))
+_VOCAB_FILE = ROOT / "models" / "mms-tts-ara" / "vocab.json"
+# shortcut: None when models/ is absent; model_text_ok() then refuses to run, so the module imports without model files
+MODEL_VOCAB = set(json.loads(_VOCAB_FILE.read_text(encoding="utf-8"))) if _VOCAB_FILE.exists() else None
 DIACRITICS = re.compile("[ً-ْٰ]")  # harakat: not in the MMS vocabulary
 TURN_MARK = re.compile(r">+")  # subtitle speaker-turn markers, not speech; NOT used as speaker evidence
 
@@ -46,6 +48,8 @@ def model_text(text):
 
 
 def mms_ok(text):
+    if MODEL_VOCAB is None:
+        raise RuntimeError("models/mms-tts-ara/vocab.json missing: cannot compute mms_ok")
     return bool(text) and all(c in MODEL_VOCAB or c == " " for c in text)
 
 

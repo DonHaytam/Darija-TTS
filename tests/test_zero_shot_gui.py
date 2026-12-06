@@ -4,11 +4,20 @@ import io
 import sys
 from pathlib import Path
 
+import pytest
 import soundfile as sf
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import tts_test_gui as G  # noqa: E402
+
+# Stand-in for models/mms-tts-ara/vocab.json (untracked): Arabic letters and space only
+ARABIC_VOCAB = set("ابتثجحخدذرزسشصضطظعغفقكلمنهوىيءئؤإأآة ")
+
+
+@pytest.fixture(autouse=True)
+def _stand_in_vocab(monkeypatch):
+    monkeypatch.setattr(G, "VOCAB", ARABIC_VOCAB)
 
 
 def test_unsupported_chars_lists_latin_and_punctuation_only():
@@ -58,6 +67,7 @@ def test_model_a_without_coqui_env_is_refused(monkeypatch):
         G.synthesize("مرحبا", "model-a")
 
 
+@pytest.mark.skipif(not (G.MODEL_DIR / "vocab.json").exists(), reason="real MMS model not installed in models/")
 def test_synthesize_returns_valid_wav():
     out = G.synthesize("مرحبا بيكم")
     audio, sr = sf.read(io.BytesIO(base64.b64decode(out["wav"])))

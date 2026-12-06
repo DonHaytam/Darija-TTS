@@ -26,7 +26,7 @@ outputs/reports/           execution log and licence audit of the data work
 | MMS Arabic, zero-shot | `facebook/mms-tts-ara` (VITS, CC-BY-NC-4.0) | this venv, CPU | Arabic script | fastest of the set |
 | DarijaTTS 500M | `KandirResearch/DarijaTTS-v0.1-500M` (Apache-2.0) | `envs\darijatts`, bfloat16 | Arabic script | about 10x slower than MMS on CPU |
 | SpeechT5 fine-tuned, voice 1 / 2 / 3 | SpeechT5 fine-tuned by us to step 4001 (`models\speecht5-darija`) | `envs\darijatts`, CPU | Latin-letter Darija (e.g. `salam, kifach nta?`) | one model, three speaker embeddings from `voices.npz`; dropout is active at inference, so the same text can give different audio |
-| Model A, from scratch | VITS trained from scratch by us (checkpoint 6000, `models\model-a-vits-scratch`) | Coqui env `C:\Users\sasas\envs\coqui`, CPU | Arabic script only | fixed speaker `anass_KdVL3URhLqw`; about 11x slower than real time because the 1 GB checkpoint reloads on each request |
+| Model A, from scratch | VITS trained from scratch by us (checkpoint 6000, `models\model-a-vits-scratch`) | Coqui env `%USERPROFILE%\envs\coqui`, CPU | Arabic script only | fixed speaker `anass_KdVL3URhLqw`; about 11x slower than real time because the 1 GB checkpoint reloads on each request |
 | Habibi-TTS MAR | `SWivid` F5-TTS based, Moroccan Darija | `envs\habibi`, CPU | Arabic script | about 40x slower than real time; needs about 3 GB free RAM, otherwise it crashes |
 | Habibi-TTS DODA, Golha | not installed (6 GB and ~2 GB base models) | — | — | listed, refused with a message |
 
@@ -40,7 +40,7 @@ From `D:\claudeProject\tts_darija`:
 D:\claudeProject\envs\darijatts\Scripts\python.exe tools\tts_test_gui.py
 ```
 
-Then open `http://127.0.0.1:7860`. Model A needs the Coqui environment (`C:\Users\sasas\envs\coqui`, with `coqui-tts==0.27.3`, `transformers==4.45.2`, CPU torch 2.4.1). Habibi needs `envs\habibi` (torch below 2.9, `habibi-tts==0.1.3`). If an environment is missing, the interface says which one.
+Then open `http://127.0.0.1:7860`. Model A needs the Coqui environment (`%USERPROFILE%\envs\coqui`, with `coqui-tts==0.27.3`, `transformers==4.45.2`, CPU torch 2.4.1). Habibi needs `envs\habibi` (torch below 2.9, `habibi-tts==0.1.3`). If an environment is missing, the interface says which one.
 
 Tests: `python -m pytest -q tests` (main Python 3.10 with pytest).
 
