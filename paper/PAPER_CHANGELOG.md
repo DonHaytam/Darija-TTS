@@ -43,7 +43,7 @@ Détails et sources : voir `paper/PAPER_AUDIT_REPORT.md`.
 
 - `\doi{...}` remplacé par `\url{https://doi.org/...}`.
 - Tableau des modèles : colonne « Environnement » de SpeechT5 reformulée.
-- Les courriels réels ont été remplacés par `[to be confirmed]` (cohérent avec `DATA_LICENSE_AND_CONSENT.md`).
+- Courriels des auteurs rétablis à la demande de l'auteur.
 - Bibliographie inline conservée ; `paper/references.bib` n'est plus utilisé par `main.tex`.
 - Compilation non effectuée : aucun moteur LaTeX installé.
 
