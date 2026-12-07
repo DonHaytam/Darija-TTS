@@ -1,0 +1,153 @@
+{
+  "model": "models/mms-tts-ara",
+  "device": "cpu",
+  "threads": 4,
+  "n": 20,
+  "seed": 13,
+  "sampling_rate": 16000,
+  "rtf_median": 0.209,
+  "rtf_mean": 0.225,
+  "latency_median_s": 0.982,
+  "items": [
+    {
+      "recording_id": "anass_tts_darija-darija-011551",
+      "text": "وعلى طول العام وهذاشي بطبيعه الحال كياثر",
+      "audio_s": 5.92,
+      "latency_s": 1.216,
+      "rtf": 0.205
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-013042",
+      "text": "ساعدتك والا كان النجاح ديالك هو في",
+      "audio_s": 4.752,
+      "latency_s": 0.992,
+      "rtf": 0.209
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-029745",
+      "text": "ليكسبيريونس يعني انت مثلا واحد خدام في",
+      "audio_s": 5.344,
+      "latency_s": 1.065,
+      "rtf": 0.199
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-029716",
+      "text": "رخصه",
+      "audio_s": 1.056,
+      "latency_s": 0.25,
+      "rtf": 0.236
+    },
+    {
+      "recording_id": "darija_stt_mix-darija-010139",
+      "text": "لا بتعامل عادي",
+      "audio_s": 2.32,
+      "latency_s": 0.485,
+      "rtf": 0.209
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-008146",
+      "text": "لان كان فيها واحد النوع ديال الشبه",
+      "audio_s": 4.304,
+      "latency_s": 0.881,
+      "rtf": 0.205
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-028283",
+      "text": "ا عجبهم داكشي دوك ليستراتيجي بداو",
+      "audio_s": 4.256,
+      "latency_s": 0.985,
+      "rtf": 0.232
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-010157",
+      "text": "الى اخره الى اخره",
+      "audio_s": 2.432,
+      "latency_s": 0.517,
+      "rtf": 0.213
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-028800",
+      "text": "نقدر نجلس نبقى نتصور كيعجبني الكونتنت",
+      "audio_s": 6.0,
+      "latency_s": 1.637,
+      "rtf": 0.273
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-006229",
+      "text": "القضايا للدوله طرف فيهم يعني فيهم",
+      "audio_s": 4.704,
+      "latency_s": 0.956,
+      "rtf": 0.203
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-009960",
+      "text": "الطاغييف كونيكسيون ديالك مزيانين ولا ما",
+      "audio_s": 4.816,
+      "latency_s": 0.963,
+      "rtf": 0.2
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-027848",
+      "text": "اكزاكتمون اكزاكتون كتمشي تراست دابا دابا",
+      "audio_s": 4.912,
+      "latency_s": 0.982,
+      "rtf": 0.2
+    },
+    {
+      "recording_id": "fahd_darija_tts-darija-001706",
+      "text": "وكيتحكموا بها عن بعد وهما كيلصقوا الراية",
+      "audio_s": 5.888,
+      "latency_s": 1.663,
+      "rtf": 0.282
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-008205",
+      "text": "هذ المغفور هذ زيد عليها الصين دابا",
+      "audio_s": 3.904,
+      "latency_s": 0.744,
+      "rtf": 0.191
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-005496",
+      "text": "نهايه السنه الوقت كيطير",
+      "audio_s": 3.2,
+      "latency_s": 0.689,
+      "rtf": 0.215
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-002794",
+      "text": "معلوم تماما",
+      "audio_s": 2.096,
+      "latency_s": 0.493,
+      "rtf": 0.235
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-023294",
+      "text": "اذا واحد عطاكم الاليات وعطاكم المفاهيم",
+      "audio_s": 5.536,
+      "latency_s": 1.131,
+      "rtf": 0.204
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-009405",
+      "text": "المغرب هو كان بالعكس",
+      "audio_s": 3.344,
+      "latency_s": 0.7,
+      "rtf": 0.209
+    },
+    {
+      "recording_id": "fahd_darija_tts-darija-002027",
+      "text": "ولا اللي بغا يرجع للماضي وينقد شي واحد",
+      "audio_s": 5.872,
+      "latency_s": 1.639,
+      "rtf": 0.279
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-013220",
+      "text": "التقرير ديال الجمعيه العموميه وكتكتبها",
+      "audio_s": 5.744,
+      "latency_s": 1.702,
+      "rtf": 0.296
+    }
+  ]
+}

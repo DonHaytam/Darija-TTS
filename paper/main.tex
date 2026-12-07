@@ -84,7 +84,7 @@
 Conception et mise en place d’une plateforme expérimentale
 de synthèse vocale pour le darija marocain :
 préparation des données, intégration de modèles et
-évaluation sur CPU
+évaluation
 }
 
 \author{Haytam Lamrhnbar}
@@ -122,11 +122,13 @@ préparation des données, intégration de modèles et
 
 Nous présentons une plateforme expérimentale locale de synthèse
 vocale (TTS) pour le darija marocain, conçue pour un ordinateur
-Windows sans GPU. Elle combine un pipeline de préparation des
+Windows avec une exécution des modèles sur CPU. Elle combine un pipeline de préparation des
 données avec contrôle qualité et traçabilité de la provenance et
-du statut des licences, une interface commune exposant cinq
+du statut des licences, une interface commune exposant quatre
 familles de modèles TTS, et un script de mesure du temps
-d'exécution et de la mémoire.
+d'exécution et de la mémoire. SpeechT5 fine-tuné dispose d'une interface de démonstration développée séparément ;
+
+Nous présentons également une adaptation de SpeechT5 au darija par fine-tuning, avec une voix fixe. Son évaluation complémentaire en environnement CPU, avec quatre threads et vingt phrases en alphabet latin, est présentée séparément des mesures Windows et n'est pas directement comparable à celles-ci.
 
 Le corpus de phase~1 contient 4\,352 clips conservés, soit 4\,297
 clips valides et 55 clips signalés, pour un total de 4,346~h. Il
@@ -136,7 +138,7 @@ Tachelhiyt-Darija. Pour ce dernier, les partitions comptent
 DVOICE ne fournit pas d'identifiant de locuteur et ne peut donc pas
 faire l'objet d'une partition par locuteur.
 
-Sur un protocole de trois phrases par configuration, les RTF
+Sur le protocole Windows de trois phrases par configuration, les RTF
 médians vont de 0,252 pour MMS-ara à 43,65 pour Habibi-TTS MAR.
 La mémoire vive maximale mesurée varie de 467~Mo à 3\,390~Mo.
 Ces mesures reflètent également des différences de cycle de vie :
@@ -193,7 +195,7 @@ d'auditeurs, les mesures normalisées de qualité restent difficiles
 Nous posons la problématique suivante :
 
 \begin{quote}
-Comment construire, sur une machine de bureau sans GPU,
+Comment construire, sur une machine de bureau en utilisant uniquement le CPU,
 un environnement expérimental pour la synthèse vocale du darija
 qui rende les données traçables, les configurations comparables
 et les limites de mesure explicites ?
@@ -244,6 +246,8 @@ n'apparaît pas dans \texttt{reports/dataset\_stats.json} : son
 usage effectif dans la phase~1 n'est donc pas établi. Il figure
 en revanche dans le jeu v2.0.0 (4\,597 lignes DODa dans
 \texttt{tts\_final\_v2/dataset.csv}).
+
+Le corpus DODa audio sert au fine-tuning de SpeechT5 (section~\ref{sec:speecht5ft}) ; ses droits d'usage pour cet entraînement restent à confirmer.
 
 Le corpus textuel DODa, décrit dans une prépublication arXiv,
 est un corpus darija--anglais destiné à la traduction et non à
@@ -451,8 +455,8 @@ Les objectifs de ce travail sont les suivants :
     qui ne fournit pas d'identifiant de locuteur.
 
     \item \textbf{O4 -- Intégrer plusieurs modèles.}
-    L'interface expose cinq familles de modèles avec une entrée
-    textuelle commune, soit sept configurations exécutables.
+    L'interface principale expose quatre familles de modèles avec une entrée
+    textuelle commune, soit quatre configurations exécutables. SpeechT5 fine-tuné n'y figure pas : il dispose d'une interface de démonstration distincte.
 
     \item \textbf{O5 -- Mesurer le coût d'inférence.}
     Le RTF, la latence et la mémoire vive maximale sont mesurés
@@ -470,9 +474,10 @@ Les contributions sont :
     \item un inventaire des sources et de leur statut de licence ;
     \item un pipeline de préparation et un corpus de phase~1 de
     4\,352 clips conservés (4\,297 valides et 55 signalés) ;
-    \item une interface commune pour cinq familles de modèles ;
+    \item une interface commune pour quatre familles de modèles, et une interface de démonstration distincte pour SpeechT5 ;
     \item un script de mesure du temps et de la mémoire ;
-    \item des mesures CPU pour sept configurations ;
+    \item des mesures CPU pour quatre configurations sous Windows ;
+    \item une adaptation de SpeechT5 au darija par fine-tuning, avec une voix fixe, et ses mesures complémentaires en environnement CPU distinct ;
     \item une écoute exploratoire des sorties, par un seul auditeur.
 \end{enumerate}
 
@@ -481,9 +486,7 @@ Le modèle~A (VITS) a été entraîné localement. Son fichier de
 configuration indique le jeu \texttt{darija\_v2} et décrit
 l'entraînement comme portant sur « Darija V2 full (43,722 records) ».
 Ce jeu n'est pas présent dans le projet local (voir section~\ref{sec:limits}).
-La provenance des données ayant servi à entraîner ou adapter
-SpeechT5 n'est pas documentée dans les fichiers locaux ; nous
-ne lui attribuons donc aucun corpus.
+Le fine-tuning de SpeechT5 utilise le corpus DODa Audio (section~\ref{sec:speecht5ft}), distinct du corpus de phase~1 : nous n'attribuons pas les 4\,297 clips valides de phase~1 à SpeechT5.
 
 % ==================================================
 \section{Méthodologie}
@@ -663,6 +666,85 @@ partition, sans fuite entre partitions (0 violation dans
 \texttt{reports/dataset\_stats.md}). Ce contrôle n'a pas été rejoué
 pour cet article.
 
+\subsubsection{Adaptation de SpeechT5 au darija marocain}
+\label{sec:speecht5ft}
+
+Nous avons adapté le modèle pré-entraîné SpeechT5 de Microsoft à la synthèse vocale du darija marocain par fine-tuning sur le corpus DODa Audio, constitué d'enregistrements accompagnés de transcriptions. Cette adaptation vise les particularités linguistiques et phonétiques du darija translittéré en alphabet latin.
+
+Le pipeline comprend la préparation des données audio et textuelles, la normalisation des transcriptions, le fine-tuning du modèle et la génération du signal audio au moyen du vocodeur HiFi-GAN. Une seule voix fixe est retenue pour la synthèse et l'évaluation expérimentale. Une application Flask de démonstration a été développée séparément ; son code se trouve dans la branche \texttt{app} du dépôt (section~\ref{sec:availability}). Elle n'est pas intégrée à l'interface principale \texttt{tts\_test\_gui.py}.
+
+La figure~\ref{fig:speecht5pipe} r\'esume les deux phases : l'entra\^inement, puis l'inf\'erence.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.35cm and 0.42cm,
+    ttsstep/.style={draw=platformborder, rounded corners=2pt, align=center, font=\scriptsize, minimum height=0.9cm, text width=1.9cm, fill=platformgreen},
+    infer/.style={ttsstep, fill=platformblue},
+    unverified/.style={ttsstep, fill=platformgray, dashed},
+    arr/.style={-{Stealth[length=2mm]}, draw=platformborder, thick},
+]
+\node[ttsstep] (d1) {DODa Audio\\(12\,743 paires)};
+\node[ttsstep, right=of d1] (d2) {Pr\'eparation et division\\des donn\'ees};
+\node[ttsstep, right=of d2] (d3) {Repr\'esentations\\texte et acoustique};
+\node[ttsstep, right=of d3] (d4) {Fine-tuning\\SpeechT5};
+\node[ttsstep, right=of d4] (d5) {Checkpoint\\adapt\'e};
+\draw[arr] (d1) -- (d2);
+\draw[arr] (d2) -- (d3);
+\draw[arr] (d3) -- (d4);
+\draw[arr] (d4) -- (d5);
+\node[infer, below=1.1cm of d1] (i1) {Texte\\utilisateur};
+\node[infer, right=of i1] (i2) {Application Flask};
+\node[infer, right=of i2] (i3) {Normalisation};
+\node[infer, right=of i3] (i4) {SpeechT5\\voix fixe};
+\node[infer, right=of i4] (i5) {Spectrogramme\\Mel};
+\node[infer, right=of i5] (i6) {HiFi-GAN};
+\node[infer, right=of i6] (i7) {Audio WAV\\16 kHz};
+\draw[arr] (i1) -- (i2);
+\draw[arr] (i2) -- (i3);
+\draw[arr] (i3) -- (i4);
+\draw[arr] (i4) -- (i5);
+\draw[arr] (i5) -- (i6);
+\draw[arr] (i6) -- (i7);
+\draw[arr, dashed] (d5.south) -- ++(0,-0.55) -| (i4.north);
+\end{tikzpicture}
+}
+\caption{Chaîne SpeechT5 : phase d'entraînement (haut, vert) et phase d'inférence (bas, bleu).}
+\label{fig:speecht5pipe}
+\Description{Sch\'ema de l'entra\^inement et de l'inf\'erence de SpeechT5.}
+\end{figure*}
+
+
+Le corpus DODa Audio (\texttt{atlasia/DODa-audio-dataset}) contient 12\,743 paires audio--transcription. Son accès est conditionné (\emph{gated}). Le notebook utilise la colonne \texttt{darija\_Latn} et le split train fourni par la source. L'audio est à 16~kHz. Le modèle de départ est \texttt{microsoft/speecht5\_tts}.
+
+Normalisation : minuscules, retrait des accents et caractères non autorisés, réduction des répétitions et de la ponctuation. Les chiffres de translittération sont remplacés par \texttt{2}$\to$a, \texttt{3}$\to$aa, \texttt{5}$\to$kh, \texttt{6}$\to$tt, \texttt{7}$\to$hh, \texttt{8}$\to$gh, \texttt{9}$\to$q, ce qui correspond au fichier \texttt{normalisation.json} du modèle. Les nombres isolés sont convertis en mots darija.
+
+Représentations : \texttt{SpeechT5Processor} produit les \texttt{input\_ids} et un spectrogramme log-Mel à 80 bandes. Les locuteurs sont représentés par des x-vectors extraits avec SpeechBrain (\texttt{spkrec-xvect-voxceleb}). Les exemples sont filtrés à moins de 200 tokens et moins de 800 trames, soit environ 12,8~s avec un pas de 256.
+
+Division : séparation aléatoire après le premier filtrage, \texttt{train\_test\_split(test\_size=0.05, seed=42)}. Train : 12\,105 exemples. Validation : 638 exemples (nommée \texttt{test} dans le code ; ce n'est pas une troisième partition de test indépendante).
+
+Nettoyage : l'activité est estimée à partir de l'énergie moyenne des trames ; les silences de début et de fin sont rognés (marges de 10 et 12 trames) ; le score de dynamique est l'écart entre les percentiles 95 et 10 ; le seuil est fixé au 8\textsuperscript{e} percentile du train et appliqué aux deux partitions ; les exemples de moins de 25 trames sont exclus. Résultat : train 12\,105 $\to$ 11\,136, validation 638 $\to$ 586, total 12\,743 $\to$ 11\,722, soit 1\,021 exemples retirés. En moyenne, 0,30~s de silence est retirée par phrase d'entraînement.
+
+\paragraph{Fine-tuning.} L'adaptation est réalisée en deux phases. La première utilise le modèle pré-entraîné \texttt{microsoft/speecht5\_tts}, avec une configuration de 4\,000 pas, un taux d'apprentissage de $10^{-4}$ et 500 pas de réchauffement. La phase finale, documentée dans le notebook \texttt{Darija\_TTS\_v3.ipynb}, reprend un checkpoint ou le modèle final de la première phase, avec 5\,000 pas configurés, un taux d'apprentissage de $3\times10^{-5}$ et 200 pas de réchauffement. Le lot est de 4 en entraînement et en validation, avec une accumulation de gradients de 8 (lot effectif de 32). L'évaluation et la sauvegarde ont lieu tous les 500 pas, la journalisation tous les 25 pas ; deux checkpoints sont conservés. Le notebook prévoit le gradient checkpointing et une précision mixte lorsque le matériel et l'environnement d'exécution le permettent. Le matériel exact utilisé pour le fine-tuning n'est pas documenté ici ; seuls les résultats d'inférence présentés dans cet article relèvent du protocole CPU. La sélection du meilleur modèle repose sur la perte de validation, évaluée sur un sous-ensemble de 200 exemples. Le modèle adapté est sauvegardé dans \texttt{final\_v2}.
+
+\paragraph{Limites.} La division est aléatoire par exemple,
+sans séparation par locuteur ni déduplication explicite ;
+il n'existe pas de troisième partition de test indépendante.
+Les embeddings vocaux sont regroupés par K-means sur les
+données d'entraînement. Une seule voix fixe est retenue
+pour la synthèse vocale, la démonstration et l'évaluation
+expérimentale. Le notebook prévoit également un affinage
+optionnel du vocodeur ; son utilisation effective dans
+le benchmark n'est pas établie.
+
+Les notebooks finaux d'entraînement et d'inférence documentent les paramètres de cette adaptation et sont référencés dans la branche \texttt{final-notebooks} (section~\ref{sec:availability}).
+
+Le notebook de test charge le modèle \texttt{final\_v2} et les embeddings \texttt{voices\_v2.npz}. Le déploiement doit utiliser ces deux artefacts issus de la même version. Leur identité binaire avec les fichiers locaux de l'application n'a pas été vérifiée.
+
+Les droits d'utilisation de DODa Audio pour cet entraînement doivent être confirmés avant diffusion.
+
+
 \subsubsection{Normalisation des transcriptions}
 
 Pour SpeechT5, les entrées sont fournies en alphabet latin.
@@ -823,7 +905,7 @@ présentées dans le tableau~\ref{tab:benchmark}.
 \node[box, below=1.0cm of interface] (models) {
     \textbf{Modèles TTS}\\
     MMS, DarijaTTS\\
-    SpeechT5, VITS, Habibi
+    VITS, Habibi
 };
 
 \node[process, below=1.0cm of metadata] (benchmark) {
@@ -908,15 +990,15 @@ torch 2.12 ; transformers 4.46.3 ; outetts 0.3.3
 Lent sur CPU ; codec WavTokenizer
 \\
 
-SpeechT5 (voix 1, 2, 3)
+SpeechT5 fine-tuné (voix fixe)
 &
-Environnement non journalisé par le benchmark ; le README indique \texttt{darijatts}
+Environnement CPU distinct ; application Flask séparée
 &
 Latin
 &
-Un modèle pour les trois voix ; versions non relevées dans cet audit
+PyTorch, Transformers, SpeechT5, HiFi-GAN
 &
-L'entrée arabe n'est pas acceptée
+Voix fixe ; entrée en darija translittéré
 \\
 
 Modèle A (VITS, entraîné localement)
@@ -952,7 +1034,7 @@ Pic mesuré de 3,39~Go ; le projet indique environ 3~Go de RAM libre
 
 \paragraph{Matériel et système.}
 
-Les expériences sont réalisées sur un ordinateur équipé d'un
+Les expériences Windows sont réalisées sur un ordinateur équipé d'un
 processeur Intel Core i5-1135G7 (4 cœurs physiques, 8 fils
 d'exécution), de 7,8~Go de mémoire vive et de Windows~11 Home
 (version 10.0.26300). Les caractéristiques matérielles ne sont
@@ -975,18 +1057,7 @@ montrent que cet échantillon combine des clips de
 phrases ajoute des clips de \texttt{Fahd1199/darija-tts}. Les
 mêmes trois phrases sont utilisées pour les quatre modèles.
 
-SpeechT5 est testé avec trois phrases écrites en alphabet latin
-pour ce protocole :
-
-\begin{itemize}
-    \item « salam, kifach nta? »
-    \item « wach nta mzyan lyoum? »
-    \item « bghit nmchi ldar daba »
-\end{itemize}
-
-Ces phrases ne correspondent pas au contenu des phrases arabes.
-Les temps de SpeechT5 ne sont donc comparables aux autres
-configurations qu'à titre indicatif.
+Les anciennes mesures Windows de SpeechT5 (trois voix) sont retirées de cette version. SpeechT5 fine-tuné est évalué en environnement CPU avec vingt phrases latines (tableau~\ref{tab:speecht5cpu}), distinctes des phrases arabes du protocole Windows.
 
 \paragraph{Mesures.}
 
@@ -1007,8 +1078,7 @@ Pour chaque phrase, nous mesurons :
 
 \end{itemize}
 
-Pour les modèles chargés dans le processus de mesure (MMS, DarijaTTS
-et SpeechT5), un premier appel de chauffe charge le modèle et n'est
+Pour les modèles chargés dans le processus de mesure Windows (MMS et DarijaTTS), un premier appel de chauffe charge le modèle et n'est
 pas comptabilisé, selon \texttt{scripts/bench\_models.py}.
 
 Le modèle~A et Habibi s'exécutent en sous-processus et
@@ -1028,7 +1098,7 @@ réseaux.
 
 \paragraph{Écoute exploratoire.}
 
-Après la génération, les sorties des sept configurations ont été
+Après la génération, les sorties des quatre configurations sous Windows ont été
 écoutées par un seul auditeur afin de relever l'intelligibilité, le
 naturel, la prononciation et les éventuels bruits ou instabilités.
 
@@ -1113,15 +1183,6 @@ MMS-ara (zero-shot)
 DarijaTTS 500M
 & 3/3 & 6,76 & 12,85 & 29,84 & 2\,561 & Arabe \\
 
-SpeechT5 voix 1
-& 3/3 & 8,38 & 0,865 & 2,60 & 1\,094 & Latin \\
-
-SpeechT5 voix 2
-& 3/3 & 7,26 & 0,666 & 1,56 & 1\,123 & Latin \\
-
-SpeechT5 voix 3
-& 3/3 & 8,61 & 0,824 & 2,35 & 1\,138 & Latin \\
-
 Modèle A (VITS, entraîné localement)
 & 3/3 & 8,02 & 7,10 & 19,37 & 2\,708 & Arabe \\
 
@@ -1135,8 +1196,7 @@ Habibi-TTS MAR
 Ces valeurs proviennent de \texttt{paper/data/aggregate\_models.csv}.
 Nous avons recalculé les médianes à partir des lignes de
 \texttt{bench\_main.csv} et \texttt{bench\_darijatts.csv} : elles
-concordent, à l'arrondi près (la latence de SpeechT5 voix~1 est
-2,595~s, arrondie à 2,60).
+concordent, à l'arrondi près.
 
 Les durées audio totales diffèrent d'un modèle à l'autre pour
 les mêmes textes. Nous n'avons pas vérifié par alignement si
@@ -1148,39 +1208,59 @@ démarrage du sous-processus et le rechargement du point de
 contrôle. Ils ne doivent pas être interprétés comme le seul
 temps de calcul des réseaux.
 
-Selon le protocole mesuré, MMS-ara et SpeechT5 ont un RTF
+Selon le protocole Windows, MMS-ara a un RTF
 inférieur à 1. Le modèle~A, DarijaTTS et Habibi ont un RTF
 supérieur à 1. Cette comparaison reste indicative, car les
 cycles de vie des modèles et les environnements diffèrent.
 
 Les figures~\ref{fig:rtf}, \ref{fig:latency} et
-\ref{fig:memory} illustrent ces résultats.
+\ref{fig:memory} illustrent les mesures complémentaires de SpeechT5 fine-tuné réalisées sur CPU.
 
 \begin{figure}[t]
 \centering
-\safeincludegraphics[width=\columnwidth]{figures/rtf_models.pdf}
-\caption{RTF médian par configuration, calculé sur trois phrases.}
+\safeincludegraphics[width=\columnwidth]{figures/speecht5_rtf.jpeg}
+\caption{RTF par phrase de SpeechT5 fine-tuné, CPU, quatre threads.}
 \label{fig:rtf}
-\Description{Comparaison des RTF médians des sept configurations TTS.}
+\Description{RTF par phrase de SpeechT5 fine-tuné.}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\safeincludegraphics[width=\columnwidth]{figures/latency_models.pdf}
-\caption{Latence médiane par configuration, en secondes.}
+\safeincludegraphics[width=\columnwidth]{figures/speecht5_latency.jpeg}
+\caption{Latence de synthèse par phrase de SpeechT5 fine-tuné, en secondes, sur CPU.}
 \label{fig:latency}
-\Description{Comparaison des latences médianes des sept configurations TTS.}
+\Description{Latence de synthèse par phrase de SpeechT5 fine-tuné.}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\safeincludegraphics[width=\columnwidth]{figures/ram_models.pdf}
-\caption{Mémoire vive maximale mesurée par configuration.}
+\safeincludegraphics[width=\columnwidth]{figures/speecht5_ram.jpeg}
+\caption{Mémoire vive maximale par phrase de SpeechT5 fine-tuné, sur CPU.}
 \label{fig:memory}
-\Description{Comparaison de la mémoire vive maximale des sept configurations TTS.}
+\Description{Mémoire vive maximale par phrase de SpeechT5 fine-tuné.}
 \end{figure}
 
-La mémoire vive maximale mesurée varie de 467~Mo pour MMS-ara
+\begin{table}[t]
+\caption{SpeechT5 fine-tuné, mesures complémentaires sur CPU, quatre threads, vingt phrases latines.}
+\label{tab:speecht5cpu}
+\small
+\begin{tabular}{ll}
+\toprule
+Indicateur & Valeur \\
+\midrule
+Nombre de phrases & 20 \\
+RTF médian & 1,226 \\
+RTF moyen & 1,595 \\
+Latence médiane & 2,229~s \\
+RAM médiane & 1\,748,24~MiB \\
+RAM maximale & 1\,786,37~MiB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sur vingt phrases en darija translitt\'er\'e, SpeechT5 fine-tun\'e obtient un RTF m\'edian de 1,226 et un RTF moyen de 1,595. La synth\`ese est donc proche du temps r\'eel, mais l\'eg\`erement plus lente en m\'ediane. La latence m\'ediane est de 2,229~s. La m\'emoire vive reste relativement stable, avec une m\'ediane de 1\,748,24~MiB et un maximum de 1\,786,37~MiB. Quelques phrases pr\'esentent des temps de synth\`ese plus \'elev\'es, notamment les phrases 7 et 19 (figures~\ref{fig:rtf} et \ref{fig:latency}). Ces mesures ne permettent pas de conclure sur la qualit\'e perceptuelle.
+
+La m\'emoire vive maximale mesur\'ee varie de 467~Mo pour MMS-ara
 à 3\,390~Mo pour Habibi-TTS MAR, sur une machine disposant
 de 7,8~Go de mémoire vive.
 
@@ -1218,7 +1298,7 @@ d'un seul auditeur. Ces observations sont descriptives et ne
 constituent pas une évaluation perceptuelle normalisée.
 
 \begin{table*}[t]
-\caption{Observations qualitatives d'un seul auditeur sur les sept configurations.}
+\caption{Observations qualitatives d'un seul auditeur sur les configurations Windows.}
 \label{tab:perceptual}
 \small
 \setlength{\tabcolsep}{5pt}
@@ -1257,33 +1337,6 @@ Non satisfaisant
 Voix faible, avec quelques artefacts de bruit.
 \\
 
-SpeechT5 -- voix 1
-&
-Bonne
-&
-Légèrement robotique
-&
-Prononciation globalement bonne ; débit ou démarrage de certaines paroles retardé ; bruit perceptible.
-\\
-
-SpeechT5 -- voix 2
-&
-Bonne
-&
-Bonne
-&
-Jugée satisfaisante, avec un léger bruit résiduel.
-\\
-
-SpeechT5 -- voix 3
-&
-Bonne dans l'ensemble
-&
-Bonne
-&
-Certains mots mal prononcés ; retard et bruit moins marqués que pour les autres voix.
-\\
-
 Modèle A (VITS, entraîné localement)
 &
 Très faible
@@ -1312,7 +1365,7 @@ dont le coût de bout en bout est le plus élevé, est jugé naturel.
 Ces constats restent préliminaires : un seul auditeur, pas d'écoute
 en aveugle, pas d'échelle normalisée et phrases d'entrée différentes
 pour SpeechT5. Ils ne permettent pas d'établir un classement
-général de qualité.
+général de qualité. SpeechT5 fine-tuné (voix fixe) n'a pas fait l'objet d'une écoute consignée dans cette version.
 
 \subsection{Tests logiciels et générations}
 
@@ -1342,10 +1395,13 @@ générations exécutés.
 \midrule
 
 Tests unitaires (\texttt{pytest -q tests}), projet local
-& 44 & 44 & 0 \\
+& 43 & 43 & 0 \\
 
-Générations de référence (7 configurations $\times$ 3 phrases)
-& 21 & 21 & 0 \\
+Générations du protocole Windows actuel (4 configurations $\times$ 3 phrases)
+& 12 & 12 & 0 \\
+
+Générations SpeechT5 historiques, anciennes configurations (3 $\times$ 3 phrases)
+& 9 & 9 & 0 \\
 
 Générations MMS (10 et 20 phrases)
 & 30 & 30 & 0 \\
@@ -1356,9 +1412,11 @@ Générations MMS (10 et 20 phrases)
 
 Sur 51 générations tentées, aucune n'a échoué. Ce résultat
 concerne uniquement les phrases et les configurations testées.
-Les 21 générations de référence proviennent des lignes de
-\texttt{bench\_main.csv} et \texttt{bench\_darijatts.csv} ; les 30
+Les 12 générations du protocole Windows actuel (MMS-ara, DarijaTTS 500M, modèle~A et Habibi-TTS MAR, trois phrases chacun) proviennent des lignes de
+\texttt{bench\_main.csv} et \texttt{bench\_darijatts.csv} ; les 9 générations SpeechT5 historiques (anciennes configurations, retirées du protocole actuel) proviennent du même fichier \texttt{bench\_main.csv} ; les 30
 générations MMS proviennent des deux fichiers \texttt{speed.json}.
+
+Les vingt phrases SpeechT5 évaluées sur CPU (tableau~\ref{tab:speecht5cpu}) sont présentées séparément du bilan historique Windows. Les graphiques et les statistiques agrégées documentent les mesures techniques ; le taux d'échec n'est pas calculé en l'absence d'un journal exhaustif des tentatives. La variante exacte du vocodeur utilisée pour ces mesures reste à confirmer. La limite de trois phrases concerne uniquement le protocole Windows.
 
 Sur un clone du dépôt sans le dossier \texttt{models/}, 31 tests
 réussissent et deux fichiers de tests échouent à l'import :
@@ -1377,9 +1435,7 @@ et droits sur les enregistrements restent à confirmer. O6 est
 abordé par une écoute exploratoire d'un seul auditeur, et non par
 une évaluation perceptuelle normalisée.
 
-Sur le coût d'inférence, MMS-ara et SpeechT5 présentent un
-RTF inférieur à 1 dans les conditions mesurées et utilisent
-moins de 1,2~Go de mémoire vive.
+Sur le coût d'inférence, MMS-ara présente un RTF inférieur à 1 dans les conditions mesurées et utilise moins de 500~Mo de mémoire vive. SpeechT5 fine-tuné, mesuré sur CPU (tableau~\ref{tab:speecht5cpu}), a un RTF médian de 1,226 et une mémoire vive maximale de 1\,786,37~MiB.
 
 Le modèle~A présente un RTF médian d'environ 7,10, DarijaTTS un RTF
 médian de 12,85 et Habibi-TTS MAR un RTF médian de 43,65. Ces valeurs
@@ -1423,10 +1479,17 @@ Les principales limites sont les suivantes :
     v1/v2 reste ouvert.
 
     \item \textbf{Mesures.}
-    Trois phrases seulement sont utilisées par configuration.
+    Trois phrases seulement sont utilisées par configuration dans le protocole Windows ; l'évaluation complémentaire de SpeechT5 sur CPU porte sur vingt phrases.
     Les médianes sont donc peu stables. Les environnements,
     les modes d'exécution et les textes diffèrent selon les
     modèles.
+
+    \item \textbf{SpeechT5.}
+    Absence de test indépendant de l'adaptation. La division des
+    données n'est pas séparée par locuteur. Les droits d'utilisation
+    de DODa Audio restent à confirmer. Aucune évaluation perceptuelle
+    normalisée n'a été menée : les mesures techniques ne prouvent pas
+    la qualité de prononciation.
 
     \item \textbf{Qualité.}
     Aucun WER, CER ou MOS n'est disponible. L'écoute est
@@ -1470,11 +1533,16 @@ l'architecture des modèles.
 
 % ==================================================
 \section{Disponibilité des données et du code}
+\label{sec:availability}
 % ==================================================
 
 Le code, les configurations, les scripts, les tests, le rapport
 et l'article sont disponibles dans le dépôt
 \texttt{DonHaytam/Darija-TTS}.
+
+Le code de l'application SpeechT5 est référencé dans la branche \texttt{app} : \url{https://github.com/DonHaytam/Darija-TTS/tree/app/app}. L'application utilise Flask, Transformers, PyTorch et SoundFile ; \texttt{noisereduce} est optionnel. Elle expose une page d'accueil et l'API \texttt{POST /api/tts}. La configuration de démonstration utilise une seule voix fixe, sans sélection de voix par l'utilisateur. Le texte est limité à 2\,000 caractères et découpé en segments d'environ 100 caractères. La sortie est un fichier WAV à 16~kHz, PCM 16 bits. Le vocodeur local est utilisé s'il est disponible, sinon le vocodeur HiFi-GAN de Microsoft.
+
+Les notebooks finaux d'entraînement et de test sont référencés dans la branche \texttt{final-notebooks} : \url{https://github.com/DonHaytam/Darija-TTS/tree/final-notebooks/notebooks}. Le notebook de test utilise les artefacts \texttt{final\_v2} et \texttt{voices\_v2.npz} dans le dossier Drive \texttt{run\_9a6b1ed5}. Les poids et embeddings correspondants ne sont pas fournis avec les notebooks ; leur mise à disposition est nécessaire pour reproduire intégralement les résultats.
 
 L'audio et les données brutes ne sont pas publiés. Les poids
 des modèles ne sont pas publiés dans leur ensemble : MMS,
@@ -1493,18 +1561,17 @@ licences et le statut de consentement documentés dans le projet.
 Nous avons présenté une plateforme expérimentale locale de
 synthèse vocale pour le darija marocain. Elle comprend un
 pipeline de préparation des données, un corpus de phase~1
-de 4\,352 clips conservés, une interface commune pour cinq
-familles de modèles et un protocole de mesure sur CPU.
+de 4\,352 clips conservés, une interface commune pour quatre
+familles de modèles et un protocole de mesure sur CPU. Notre contribution comprend également l'adaptation de SpeechT5 au darija marocain par fine-tuning, une application Flask à voix fixe développée séparément (code dans la branche \texttt{app}), et son évaluation technique sur CPU ; sur vingt phrases, le RTF médian est de 1,226.
 
-Les RTF médians observés vont de 0,252 pour MMS-ara à 43,65
+Dans le protocole Windows, les RTF médians observés vont de 0,252 pour MMS-ara à 43,65
 pour Habibi-TTS MAR. La mémoire vive maximale mesurée varie
 de 467~Mo à 3\,390~Mo. Ces valeurs décrivent les configurations
 dans leur mode d'intégration actuel et ne constituent pas une
 mesure de la vitesse intrinsèque des architectures.
 
 L'écoute exploratoire, réalisée par un seul auditeur, suggère que
-MMS-ara est compréhensible mais robotique, que les trois voix SpeechT5
-présentent des différences, que DarijaTTS 500M et le modèle~A sont
+MMS-ara est compréhensible mais robotique, que DarijaTTS 500M et le modèle~A sont
 difficilement intelligibles et que Habibi-TTS MAR est jugé naturel.
 Ces observations ne constituent ni un MOS ni un classement
 généralisable.

@@ -59,6 +59,12 @@ The previous `master` contained a data-pipeline codebase (`src/`, `scripts/` sta
 - `data/processed/tts_final_v2/NOTICE.md`, `data/processed/tts_final/licenses_manifest.csv`, `data/processed/tts_final_v2/licenses_manifest.csv`
 - `docs/dataset_acquisition.md`, `docs/recording_protocol.md`
 
+**État de vérification (2026-12-07) :** cette liste décrit les fichiers, pas une vérification complète des licences.
+- Présents dans ce dossier : `configs/sources.yaml`, `configs/licenses_verified.yaml`, `outputs/tts_v2/NOTICE.md`, `outputs/tts_v2/dataset_version.json` (copies de `D:\darija-tts`, SHA-256 identiques à la source), `data/processed/tts_final_v2/NOTICE.md`, `data/processed/tts_final/licenses_manifest.csv`, `data/processed/tts_final_v2/licenses_manifest.csv`.
+- Absents de ce dossier : `LICENSE`, `docs/dataset_acquisition.md`, `docs/recording_protocol.md`.
+- Aucune source n'est `confirmed` dans `configs/licenses_verified.yaml` : toutes sont `pending`. Ce fichier fait foi, donc aucune licence de donnée n'est validée.
+- `outputs/tts_v2/NOTICE.md` indique DVOICE comme `license_status=confirmed` (CC0-1.0), alors que `licenses_verified.yaml` le marque `pending` avec licence `unknown`, et que la section 2 ci-dessus signale un conflit CC-BY-4.0 / CC0-1.0 non résolu. Ces trois déclarations ne concordent pas ; aucune n'est retenue comme vérifiée.
+
 ## 7. Open items
 
 1. Confirm which source produced the dvoice rows, and its licence (section 2).

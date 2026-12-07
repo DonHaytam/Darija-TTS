@@ -35,105 +35,293 @@ def unsupported_chars(text):
     return sorted({c for c in text if c not in VOCAB and c != " "})
 
 
-PAGE = """<!doctype html><html lang="ar"><head><meta charset="utf-8">
-<title>Darija TTS - zero-shot test</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+PAGE = """<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darija TTS — Synthèse vocale</title>
 <style>
-:root{--bg:#0f1115;--card:#171a21;--line:#262b36;--text:#e8eaf0;--muted:#8a93a6;--accent:#6ee7b7;--warn:#fbbf24}
-@media (prefers-color-scheme: light){:root{--bg:#f5f6fa;--card:#fff;--line:#e2e5ee;--text:#171a21;--muted:#5d6678;--accent:#0f9f6e;--warn:#b45309}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
-main{max-width:860px;margin:0 auto;padding:40px 20px}
-h1{font-size:22px;margin:0 0 4px}p.sub{margin:0 0 28px;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
-textarea{width:100%;min-height:110px;resize:vertical;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:18px/1.7 system-ui,Segoe UI,sans-serif;direction:rtl}
-textarea:focus{outline:2px solid var(--accent);border-color:transparent}
-.row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
-.count{color:var(--muted);font-size:13px}
-button{background:var(--accent);color:#06261b;border:0;border-radius:10px;padding:11px 22px;font-weight:650;cursor:pointer;font-size:15px}
-button:disabled{opacity:.5;cursor:wait}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500;padding:7px 12px;font-size:14px;direction:rtl}
-.chip:hover{border-color:var(--accent)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-audio{width:100%;margin-top:6px}
-.warn{color:var(--warn);font-size:14px;margin-top:10px;display:none}
-.err{color:#ef4444;margin-top:10px;display:none}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:600}
-</style></head><body><main>
-<h1>Darija TTS &middot; zero-shot test</h1>
-<p class="sub">Pick a model. MMS-Arabic is Modern Standard Arabic; Habibi MAR and DarijaTTS were trained on Darija.</p>
+:root{
+  --ink:#2a1019; --muted:#6f5d66; --burgundy:#7a1c3b;
+  --rose:#e8456b; --rose-d:#cf2a55; --rose-50:#fff7f9; --rose-100:#ffe9ef; --rose-200:#fbd0da; --line:#f3c9d3;
+  --field:#fff7f9; --danger:#b42318; --shadow:0 26px 60px -28px rgba(207,42,85,.32);
+}
+*{box-sizing:border-box}
+html{color-scheme:light;background:#fff}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(760px 380px at 6% 30%,rgba(255,176,198,.5),transparent 70%),
+    radial-gradient(640px 420px at 96% 8%,rgba(255,205,217,.55),transparent 70%),
+    linear-gradient(180deg,#fff 0%,#fff8fa 55%,#fff 100%);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(240,160,184,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(240,160,184,.22) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 62%);mask-image:linear-gradient(180deg,#000 0%,transparent 62%)}
 
-<section class="card">
-<h2>Text</h2>
-<textarea id="text" dir="rtl" placeholder="اكتب جملة بالدارجة..."></textarea>
-<div class="row"><span class="count" id="count">0 / 300</span>
-<div style="display:flex;gap:10px;align-items:center"><select id="model" style="background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:420px"></select><button id="go">Generate</button></div></div>
-<div class="warn" id="warn"></div><div class="err" id="err"></div>
-</section>
+/* en-tête */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--rose-100);box-shadow:0 8px 30px -22px rgba(207,42,85,.35)}
+.nav{max-width:1120px;margin:auto;padding:13px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:800;letter-spacing:-.03em}
+.brand b{color:var(--rose)}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--rose),var(--rose-d));box-shadow:0 8px 20px -6px rgba(207,42,85,.55)}
 
-<section class="card">
-<h2>Result</h2>
-<audio id="audio" controls></audio>
-<div class="stats" style="margin-top:16px">
- <div class="stat"><b id="s-lat">-</b><span>Latency</span></div>
- <div class="stat"><b id="s-rtf">-</b><span>RTF</span></div>
- <div class="stat"><b id="s-dur">-</b><span>Audio</span></div>
- <div class="stat"><b id="s-len">-</b><span>Chars</span></div>
-</div>
-</section>
+main{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 28px}
 
-<section class="card">
-<h2>Test sentences (test split, zero-shot run)</h2>
-<div class="chips" id="chips"></div>
-</section>
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding:70px 0 54px}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:.2em;font-weight:800;color:var(--rose-d);background:var(--rose-100);border:1px solid var(--rose-200);padding:7px 14px;border-radius:999px}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.03;letter-spacing:-.045em;margin:20px 0 16px;font-weight:800;text-wrap:balance}
+h1 span{display:block;color:var(--burgundy)}
+.lead{max-width:50ch;font-size:1.12rem;color:var(--muted);margin:0}
+
+.art{position:relative;height:290px;perspective:1100px}
+.sheet{position:absolute;inset:14px 34px 30px 14px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px;overflow:hidden;
+  box-shadow:var(--shadow),inset 0 1px 0 #fff;transform:rotateY(-14deg) rotateX(5deg) rotateZ(-1.5deg);animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:rotateY(-14deg) rotateX(5deg) rotateZ(-1.5deg) translateY(-9px)}}
+.ln{display:block;height:9px;border-radius:9px;margin:0 0 17px;width:var(--w);margin-left:var(--x,0);background:var(--c,#e3a9b8)}
+.band{position:absolute;left:0;right:0;top:50%;height:84px;background:linear-gradient(180deg,transparent,rgba(255,128,156,.3) 50%,transparent)}
+.band::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,transparent,var(--rose) 18%,var(--rose) 82%,transparent)}
+.mini{position:absolute;left:28px;right:28px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:4px;height:44px}
+.mini i{flex:1;max-width:6px;border-radius:5px;height:var(--h);background:linear-gradient(180deg,var(--rose),var(--rose-d));animation:eq 1.1s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes eq{from{transform:scaleY(1)}to{transform:scaleY(.35)}}
+.orb{position:absolute;right:8px;bottom:6px;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle at 30% 25%,#f98aa5,var(--rose-d));
+  box-shadow:0 0 0 10px rgba(232,69,107,.13),0 0 0 22px rgba(232,69,107,.07),0 18px 36px -10px rgba(207,42,85,.65)}
+
+/* cartes */
+.card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:34px clamp(22px,4vw,42px);box-shadow:var(--shadow)}
+.stack{max-width:780px;margin:0 auto;display:grid;gap:26px;padding-bottom:20px}
+.card h2{font-size:21px;letter-spacing:-.02em;margin:0 0 8px;text-align:center}
+.card .hint{font-size:14.5px;color:var(--muted);margin:0;text-align:center}
+.card hr{border:0;border-top:1px solid var(--rose-100);margin:22px 0 24px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:9px}
+
+textarea{display:block;width:100%;min-height:190px;resize:vertical;padding:16px 18px;border:1px solid var(--rose-200);border-radius:14px;background:var(--field);
+  color:var(--ink);font:inherit;font-size:1.05rem;line-height:1.75;transition:border-color .2s,box-shadow .2s,background .2s}
+textarea:focus{outline:none;border-color:var(--rose);background:#fff;box-shadow:0 0 0 4px rgba(232,69,107,.14)}
+.meter{height:3px;border-radius:3px;background:var(--rose-100);margin:13px 1px 0;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#f98aa5,var(--rose-d));transition:width .25s}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:9px 0 22px;color:var(--muted);font-size:12.5px}
+.clear{font:inherit;border:0;background:none;color:var(--muted);cursor:pointer;padding:4px 8px;margin-left:-8px;border-radius:8px}
+.clear:hover{color:var(--rose-d);background:var(--rose-100)}
+
+.actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select{background:#fff;color:var(--ink);border:1px solid var(--rose-200);border-radius:12px;padding:11px 12px;max-width:420px;font:inherit;font-size:14px}
+select:focus{outline:none;border-color:var(--rose)}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-weight:750;font-size:1rem;color:#fff;cursor:pointer;border:0;
+  padding:14px 28px;border-radius:12px;background:linear-gradient(180deg,var(--rose),var(--rose-d));
+  box-shadow:0 14px 28px -12px rgba(207,42,85,.75),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .18s,box-shadow .2s,filter .2s}
+.primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 20px 34px -12px rgba(207,42,85,.8),inset 0 1px 0 rgba(255,255,255,.35)}
+.primary:active:not(:disabled){transform:none}
+.primary:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.primary.busy{opacity:1;cursor:progress}
+.primary .spin{display:none;width:17px;height:17px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:rot .8s linear infinite}
+.primary.busy .spin{display:block}.primary.busy .ico{display:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid rgba(232,69,107,.45);outline-offset:3px}
+#msg{margin:0;font-size:14px;color:var(--muted);min-height:22px;flex:1;min-width:200px}
+.err{color:var(--danger);font-weight:650}
+.warn{color:#b45309;font-size:14px;margin-top:12px;display:none}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{font:inherit;background:var(--rose-50);color:var(--burgundy);border:1px solid var(--rose-200);font-weight:600;padding:7px 13px;font-size:14px;border-radius:999px;cursor:pointer;direction:rtl}
+.chip:hover{border-color:var(--rose);background:var(--rose-100)}
+
+/* résultat */
+.out-head{display:flex;flex-direction:column;align-items:center;gap:10px}
+.badge{font-size:11px;font-weight:800;letter-spacing:.08em;white-space:nowrap;color:var(--burgundy);background:var(--rose-100);border:1px solid var(--rose-200);padding:5px 12px;border-radius:999px}
+.wave{display:flex;align-items:center;justify-content:center;gap:4px;height:92px;margin:20px 0 18px;padding:0 16px;border-radius:16px;
+  background:linear-gradient(180deg,var(--rose-50),#fff);border:1px solid var(--rose-100)}
+.wave i{flex:1;max-width:7px;border-radius:6px;height:var(--h);opacity:.4;background:linear-gradient(180deg,#f98aa5,var(--rose-d))}
+.busy .wave i,.playing .wave i{opacity:1;animation:bounce .75s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes bounce{from{transform:scaleY(1)}to{transform:scaleY(.28)}}
+audio{display:block;width:100%;height:48px;border-radius:999px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.stat{background:var(--rose-50);border:1px solid var(--rose-100);border-radius:14px;padding:12px 14px;text-align:center}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums;color:var(--burgundy)}
+.stat span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+a.download{display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;color:var(--burgundy);font-weight:700;
+  border:1px solid var(--rose-200);background:var(--rose-50);padding:13px;margin-top:14px;border-radius:12px;transition:background .2s,border-color .2s,transform .2s}
+a.download:hover{background:var(--rose-100);border-color:var(--rose);transform:translateY(-1px)}
+[hidden]{display:none!important}
+footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:12.5px;margin:34px 0 36px}
+
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding:46px 0 36px}.art{display:none}}
+@media(max-width:560px){main{padding:0 14px}.nav{padding:12px 16px}.card{padding:26px 18px;border-radius:22px}.primary{width:100%}.actions{gap:10px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header><div class="nav">
+  <div class="brand"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M7 6v12M12 3v18M17 6v12M21 10v4"/></svg></span><span>Darija TTS<b>.</b></span></div>
+</div></header>
+
+<main>
+  <section class="hero">
+    <div>
+      <span class="eyebrow">SYNTHÈSE VOCALE MAROCAINE</span>
+      <h1>Donnez une voix<span>à vos mots.</span></h1>
+      <p class="lead">Transformez votre texte en darija marocaine en un fichier audio.</p>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div class="sheet">
+        <i class="ln" style="--w:44%;--c:#c0506f"></i>
+        <i class="ln" style="--w:72%;--x:8%"></i>
+        <i class="ln" style="--w:40%;--x:16%;--c:#efd0d8"></i>
+        <div class="band"></div>
+        <div class="mini" id="mini"></div>
+        <i class="ln" style="--w:34%;--x:12%;--c:#efd0d8;margin-top:84px"></i>
+        <i class="ln" style="--w:62%;--x:4%;--c:#c0506f"></i>
+        <i class="ln" style="--w:30%;--c:#efd0d8"></i>
+      </div>
+      <div class="orb"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg></div>
+    </div>
+  </section>
+
+  <div class="stack">
+    <section class="card">
+      <h2>Votre texte</h2>
+      <p class="hint">Choisissez un modèle, puis écrivez votre texte (300 caractères maximum).</p>
+      <hr>
+      <label for="text">Texte à prononcer</label>
+      <textarea id="text" dir="auto" maxlength="300" placeholder="اكتب جملة بالدارجة... ou écrivez en lettres latines"></textarea>
+      <div class="meter" aria-hidden="true"><i id="fill"></i></div>
+      <div class="meta"><span id="count">0 / 300</span><button class="clear" id="clear" type="button">Effacer</button></div>
+      <div class="actions">
+        <div class="controls"><label for="model" style="margin:0">Modèle</label><select id="model"></select></div>
+        <button class="primary" id="go" type="button">
+          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <span class="spin" aria-hidden="true"></span>
+          <span id="goLabel">Générer l’audio</span>
+        </button>
+        <p id="msg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="warn" id="warn"></div>
+    </section>
+
+    <section class="card" id="output">
+      <div class="out-head"><h2 style="margin:0">Audio généré</h2><span class="badge">WAV</span></div>
+      <p class="hint" id="audioHint" style="margin-top:10px">Votre audio apparaîtra ici après la génération.</p>
+      <div class="wave" id="wave" aria-hidden="true"></div>
+      <audio id="player" controls hidden></audio>
+      <a id="download" class="download" download="darija.wav" hidden>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+        Télécharger le fichier WAV
+      </a>
+      <div class="stats">
+        <div class="stat"><b id="s-lat">-</b><span>Latence</span></div>
+        <div class="stat"><b id="s-rtf">-</b><span>RTF</span></div>
+        <div class="stat"><b id="s-dur">-</b><span>Durée audio</span></div>
+        <div class="stat"><b id="s-len">-</b><span>Caractères</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Phrases de test</h2>
+      <p class="hint" style="margin-bottom:16px">Phrases du jeu de test, pour écouter rapidement un modèle.</p>
+      <div class="chips" id="chips"></div>
+    </section>
+  </div>
 </main>
+
+<footer>Darija TTS · Projet de synthèse vocale</footer>
+
 <script>
 const $ = id => document.getElementById(id);
-const text = $('text'), go = $('go');
-text.addEventListener('input', () => $('count').textContent = text.value.length + ' / 300');
-async function synth(t) {
-  const err = $('err'), warn = $('warn');
-  err.style.display = warn.style.display = 'none';
-  if (!t.trim()) { err.textContent = 'Enter some text.'; err.style.display = 'block'; return; }
-  go.disabled = true; go.textContent = 'Generating...';
-  try {
-    const r = await fetch('/synthesize', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text: t, model: $('model').value})});
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || 'Request failed');
-    $('audio').src = 'data:audio/wav;base64,' + j.wav;
-    $('audio').play().catch(() => {});
-    $('s-lat').textContent = j.latency_s.toFixed(2) + ' s';
-    $('s-rtf').textContent = j.rtf.toFixed(2);
-    $('s-dur').textContent = j.audio_s.toFixed(2) + ' s';
-    $('s-len').textContent = j.chars;
-    if (j.dropped.length) { warn.textContent = 'Not in the model vocabulary, silently skipped: ' + j.dropped.join(' '); warn.style.display = 'block'; }
-  } catch (e) { err.textContent = e.message; err.style.display = 'block'; }
-  finally { go.disabled = false; go.textContent = 'Generate'; }
+const text = $("text"), go = $("go"), msg = $("msg"), player = $("player"), download = $("download"), output = $("output"), warn = $("warn");
+let busy = false, url = null;
+
+/* ondes décoratives : grande (résultat) et petite (illustration) */
+function bars(container, n, min, span, step) {
+  for (let i = 0; i < n; i++) {
+    const v = 0.22 + 0.78 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21)) + 0.08 * Math.sin(i * 1.9);
+    const b = document.createElement("i");
+    b.style.setProperty("--h", Math.round(min + span * Math.min(1, v)) + "px");
+    b.style.setProperty("--d", ((i % 12) * step).toFixed(2) + "s");
+    container.appendChild(b);
+  }
 }
-go.addEventListener('click', () => synth(text.value));
-text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) synth(text.value); });
-fetch('/models').then(r => r.json()).then(list => {
+bars($("wave"), 46, 10, 62, 0.06);
+bars($("mini"), 22, 8, 30, 0.07);
+
+function update() {
+  $("fill").style.width = Math.min(100, text.value.length / 300 * 100) + "%";
+  $("count").textContent = text.value.length + " / 300";
+  go.disabled = busy || !text.value.trim();
+  go.classList.toggle("busy", busy);
+}
+text.addEventListener("input", update);
+text.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") go.click(); });
+$("clear").onclick = () => { text.value = ""; update(); text.focus(); };
+update();
+
+player.addEventListener("play", () => output.classList.add("playing"));
+player.addEventListener("pause", () => output.classList.remove("playing"));
+player.addEventListener("ended", () => output.classList.remove("playing"));
+
+async function synth(t) {
+  if (busy || !t.trim()) return;
+  busy = true; update();
+  msg.className = ""; msg.textContent = "Synthèse en cours, veuillez patienter...";
+  warn.style.display = "none";
+  $("goLabel").textContent = "Génération en cours...";
+  output.classList.add("busy"); player.pause(); player.hidden = true; download.hidden = true;
+  $("audioHint").textContent = "Génération de votre audio...";
+  try {
+    const r = await fetch("/synthesize", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: t, model: $("model").value })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Erreur du serveur.");
+    const bytes = Uint8Array.from(atob(j.wav), c => c.charCodeAt(0));
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+    player.src = url; download.href = url;
+    player.hidden = false; download.hidden = false;
+    $("s-lat").textContent = j.latency_s.toFixed(2) + " s";
+    $("s-rtf").textContent = j.rtf.toFixed(2);
+    $("s-dur").textContent = j.audio_s.toFixed(2) + " s";
+    $("s-len").textContent = j.chars;
+    if (j.dropped.length) { warn.textContent = "Caractères absents du vocabulaire du modèle, ignorés : " + j.dropped.join(" "); warn.style.display = "block"; }
+    $("audioHint").textContent = "Votre audio est prêt à être écouté.";
+    msg.textContent = "Audio généré avec succès.";
+    player.play().catch(() => {});
+  } catch (e) {
+    msg.className = "err"; msg.textContent = e.message;
+    $("audioHint").textContent = "La génération a échoué. Réessayez.";
+  } finally {
+    busy = false; output.classList.remove("busy");
+    $("goLabel").textContent = "Générer l’audio"; update();
+  }
+}
+go.onclick = () => synth(text.value);
+
+fetch("/models").then(r => r.json()).then(list => {
   list.forEach(m => {
-    const o = new Option(m.label, m.id, false, m.id === 'mms-ara'); o.disabled = !m.available; $('model').add(o);
+    const o = new Option(m.label, m.id, false, m.id === "mms-ara"); o.disabled = !m.available; $("model").add(o);
   });
 });
-fetch('/sentences').then(r => r.json()).then(list => {
+fetch("/sentences").then(r => r.json()).then(list => {
   list.forEach(s => {
-    const b = document.createElement('button'); b.className = 'chip'; b.textContent = s;
-    b.onclick = () => { text.value = s; $('count').textContent = s.length + ' / 300'; synth(s); };
-    $('chips').appendChild(b);
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = s;
+    b.onclick = () => { text.value = s; update(); synth(s); };
+    $("chips").appendChild(b);
   });
 });
-</script></body></html>"""
+</script>
+</body>
+</html>"""
 
 # dir None = not runnable on this machine (disk or GPU); listed so the UI shows what is available.
 MODELS = {
     "mms-ara": {"label": "MMS Arabic, zero-shot (local CPU)", "dir": MODEL_DIR},
     "darija-500m": {"label": "DarijaTTS 500M (trained on Darija; about 10x slower than MMS on CPU)", "dir": ROOT / "models" / "darija-500m" / "DarijaTTS-v0.1-500M"},
-    "speecht5-voix1": {"label": "SpeechT5 fine-tuned (step 4001), voice 1: voix_1", "dir": ROOT / "models" / "speecht5-darija", "voice": "voix_1"},
-    "speecht5-voix2": {"label": "SpeechT5 fine-tuned (step 4001), voice 2: voix_2", "dir": ROOT / "models" / "speecht5-darija", "voice": "voix_2"},
-    "speecht5-voix3": {"label": "SpeechT5 fine-tuned (step 4001), voice 3: voix_3", "dir": ROOT / "models" / "speecht5-darija", "voice": "voix_3"},
     "model-a": {"label": "Model A, from scratch (VITS, Coqui, CPU): Arabic script input", "dir": ROOT / "models" / "model-a-vits-scratch"},
     "habibi-mar": {"label": "Habibi-TTS MAR (Moroccan Darija, zero-shot, CPU: about 40x slower than real time)", "dir": ROOT / "models" / "habibi-mar" / "Specialized" / "MAR"},
     "habibi-doda": {"label": "Habibi-TTS DODA (F5-TTS): 6 GB, needs a reference voice clip", "dir": None},

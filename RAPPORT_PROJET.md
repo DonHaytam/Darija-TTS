@@ -37,7 +37,7 @@
 Le projet est un **laboratoire de recherche local** pour la synthèse vocale (TTS) du **darija marocain**, conçu pour tourner sur un PC Windows sans GPU. Il réunit :
 
 - un **pipeline de préparation des données** (téléchargement, normalisation audio 16 kHz mono, contrôle qualité, dédoublonnage, partitions par locuteur, traçabilité des licences) ;
-- une **interface web unique** (`tools/tts_test_gui.py`, port 7860) qui permet de tester cinq familles de modèles TTS sur les mêmes phrases ;
+- une **interface web principale** (`tools/tts_test_gui.py`, port 7860) qui permet de tester quatre familles de modèles TTS sur les mêmes phrases ; l'interface de démonstration de SpeechT5 est développée séparément (voir section 7)
 - un **protocole de mesure** du temps d'inférence (RTF, latence) et de la mémoire vive pic, sur CPU ;
 - un **article scientifique** en français (format ACM `sigconf`, pdfLaTeX, prêt pour Overleaf) qui décrit ce laboratoire.
 
@@ -52,8 +52,8 @@ Le projet est un **laboratoire de recherche local** pour la synthèse vocale (TT
 | Données phase 1 | 4 297 clips retenus (4,301 h), 2 sources ; partitions seulement pour Tachelhiyt-Darija |
 | Données GitHub (v1/v2) | Copiées dans `data/processed/`, distinctes du corpus de phase 1 |
 | Modèles intégrés | 5 familles, 7 configurations exécutables |
-| Benchmark | 21 générations (7 × 3 phrases), 0 erreur |
-| Tests | 44 tests unitaires, 44 réussis |
+| Benchmark | 21 générations (12 du protocole Windows actuel, 9 SpeechT5 historiques), 0 erreur |
+| Tests | 43 tests unitaires, 43 réussis |
 | Article | Rédigé en français, **non compilé** (aucun moteur LaTeX local) |
 | Git | Branche `local-update` avec commit `2abba7f`, **non poussée**, aucune PR |
 | Sauvegarde | `_backup_old_tts_darija_data_2026-12-05`, 10,37 Go, intacte |
@@ -214,9 +214,15 @@ Puis ouvrir `http://127.0.0.1:7860`.
 
 **Entrées du menu non installées :** « Habibi-TTS DODA » et « Golha Darija » (modèles de 6 Go et ~2 Go non téléchargés) : l'interface affiche un message de refus.
 
+**SpeechT5 : trois éléments distincts**
+
+1. **Interface principale du projet**, présente dans le dépôt : `tools/tts_test_gui.py`, décrite ci-dessus. Elle ne contient plus d'entrée SpeechT5.
+2. **Interface SpeechT5**, développée séparément par un membre du groupe. Elle n'est pas présente dans le dossier local du projet. Son code est dans la branche `app` du dépôt GitHub (commit `9262563`, vérifié à distance) : application Flask `app/app.py`, template HTML, README et `requirements.txt`. Le code a été lu sans être exécuté. La branche ne contient ni poids, ni capture d'écran, ni fichier audio. Dans cette application, le paramètre de voix est ignoré et la voix `voix_6` est imposée.
+3. **Démonstration de cette interface** prévue devant le professeur lors de la présentation du projet.
+
 ### 7.1 Limites de l'interface
 
-- Model A et SpeechT5 n'acceptent pas l'autre alphabet : l'interface refuse l'entrée avec un message.
+- Model A n'accepte pas l'alphabet latin : l'interface refuse l'entrée avec un message.
 - Model A : les lettres latines sont ignorées silencieusement.
 - SpeechT5 et Model A produisent un bruit de fond faible avant ou après certaines phrases (mesuré, non corrigé). **Écouter avant utilisation.**
 - Habibi peut planter (violation d'accès) si la RAM libre est inférieure à environ 3 Go.
@@ -306,21 +312,25 @@ Cinq questions sont distinguées pour chaque source : accessibilité technique, 
 
 ## 10. Étape 7 — Intégration des cinq familles de modèles
 
-Cinq familles de modèles, **sept configurations** exécutables. SpeechT5 compte pour trois configurations (trois embeddings de locuteur d'un même modèle).
+Cinq familles de modèles évaluées au total. Quatre sont intégrées à l'interface principale et mesurées sous Windows (**quatre configurations**). SpeechT5 fine-tuné (voix fixe 6) n'est pas dans cette interface.
 
 | Modèle | Statut | Environnement | Entrée | Données d'entraînement | Précision / remarque |
 |---|---|---|---|---|---|
 | MMS-ara (`facebook/mms-tts-ara`, VITS) | Pré-entraîné, intégré | Principal, CPU | Arabe | Non applicable | Licence **CC-BY-NC-4.0** |
 | DarijaTTS 500M (`KandirResearch/DarijaTTS-v0.1-500M`) | Pré-entraîné, intégré | `darijatts`, CPU | Arabe | Non applicable | bfloat16 ; codec WavTokenizer |
-| SpeechT5 voix 1 / 2 / 3 | Affiné localement (4 001 pas, selon le README) | `darijatts`, CPU | **Latin** (translittération) | **Non documentées localement** | Un modèle, trois embeddings ; dropout actif à l'inférence |
-| Modèle A (VITS) | Entraîné localement depuis zéro (checkpoint 6000) | Coqui, sous-processus | Arabe | `darija_v2`, 43 722 enregistrements (configuration) | Recharge 1 Go à chaque requête |
+| SpeechT5 fine-tuné, voix fixe 6 | Fine-tuning sur DODa Audio (12 743 paires) ; notebook `notebooks/Darija_TTS.ipynb` (branche `app`) : 4 000 pas maximum, learning rate 1e-4, réchauffement 500 ; la fiche indique 5 000 pas à 3e-5 (conflit ouvert) | Mesures complémentaires sur Google Colab, CPU, 4 threads ; code des vingt phrases non retrouvé | **Latin** (translittération, mapping vérifié dans `normalisation.json`) | DODa Audio (droits à confirmer) | Voix fixe 6 (imposée par l'application) ; HiFi-GAN (usage dans les mesures non confirmé) |
+| Modèle A (VITS) | Entraîné localement depuis zéro (checkpoint 6000) | Coqui, sous-processus | Arabe | `darija_v2`, 43 722 enregistrements (configuration) ; jeu absent du projet local | Recharge 1 Go à chaque requête |
 | Habibi-TTS MAR (base F5-TTS) | Pré-entraîné, intégré | `habibi`, sous-processus | Arabe | Non applicable | Pic mesuré 3,39 Go ; environ 3 Go de RAM libre requis |
 
 **Non installés :** Habibi-TTS DODA et Golha Darija.
 
 **Points à retenir :**
-- Le modèle A **n'est pas** entraîné sur le corpus de phase 1 : sa configuration indique `darija_v2`, un jeu qui n'est pas dans le projet local.
-- Les données d'entraînement de SpeechT5 ne sont documentées nulle part dans le projet.
+- Le modèle A **n'est pas** entraîné sur le corpus de phase 1 : sa configuration indique `darija_v2`, 43 722 enregistrements, avec un chemin Colab. Ce jeu n'est pas dans le projet local.
+- SpeechT5 fine-tuné est entraîné sur DODa Audio. Valeurs lues dans `notebooks/Darija_TTS.ipynb` (branche `app`) : 12 743 paires, division 0,95/0,05 (graine 42), limites 200 jetons et 800 trames, lot 4 × 8, 4 000 pas, learning rate 1e-4, réchauffement 500. La fiche de l'auteur (`models/speecht5-darija/SpeechT5_Dataset_et_Entrainement.pdf`) indique 5 000 pas à 3e-5 et 200 pas de réchauffement ; le notebook `Darija_TTS_v3` cité par la fiche n'a été retrouvé dans aucune branche. Conflit ouvert. Droits DODa à confirmer.
+- Voix 6 : utilisée sur Colab, elle correspond au modèle SpeechT5 local du projet, selon la confirmation de l'origine du modèle et de cette voix par un membre du groupe. L'application exige une entrée `voix_6` dans `voices.npz`, mais les notebooks de la branche `app` ne créent que `voix_1` à `voix_3` ; le `voices.npz` local (non modifié) ne contient que ces trois entrées.
+- Point à préciser pour SpeechT5 : le processeur Colab n'est pas indiqué dans les sorties disponibles.
+- Checkpoint final et embeddings : le notebook de test affiche le run Drive `run_9a6b1ed5` ; aucun fichier local ne relie ce run à `models/speecht5-darija/`. Notebook d'entraînement : disponible dans la branche `app` (`Darija_TTS.ipynb`) ; le notebook `Darija_TTS_v3` de la fiche reste introuvable.
+- Taux de réussite des générations SpeechT5 sur Colab : non établi ; le code de mesure des vingt phrases n'est présent dans aucune branche consultée, et aucun journal n'a été retrouvé. Usage de HiFi-GAN dans les mesures : non confirmé. Schéma TikZ de l'article : non compilé (aucun compilateur LaTeX sur le PC).
 
 ---
 
@@ -341,19 +351,19 @@ Cinq familles de modèles, **sept configurations** exécutables. SpeechT5 compte
 |---|---:|---:|---:|---:|---:|
 | MMS-ara | 3/3 | 16,21 | 0,252 | 1,42 | 467 |
 | DarijaTTS 500M | 3/3 | 6,76 | 12,85 | 29,84 | 2 561 |
-| SpeechT5 voix 1 | 3/3 | 8,38 | 0,865 | 2,60 | 1 094 |
-| SpeechT5 voix 2 | 3/3 | 7,26 | 0,666 | 1,56 | 1 123 |
-| SpeechT5 voix 3 | 3/3 | 8,61 | 0,824 | 2,35 | 1 138 |
+
+
+
 | Modèle A (VITS) | 3/3 | 8,02 | 7,10 | 19,37 | 2 708 |
 | Habibi-TTS MAR | 3/3 | 11,05 | 43,65 | 164,21 | 3 390 |
 
-**Vérifications :** 21 générations, 0 erreur ; RTF = latence / durée (écart < 0,005) ; valeurs identiques entre CSV, `aggregate_models.csv` et l'article.
+**Vérifications :** 21 générations (12 du protocole Windows actuel, 9 SpeechT5 historiques), 0 erreur ; RTF = latence / durée (écart < 0,005) ; valeurs identiques entre CSV, `aggregate_models.csv` et l'article.
 
 ### 11.3 Lecture prudente
 
 - Trois phrases par configuration : évaluation **exploratoire** du coût d'inférence, sans robustesse statistique.
 - Le RTF mesure le coût de calcul, pas la qualité. **Un RTF bas ne signifie pas une meilleure voix.**
-- SpeechT5 utilise d'autres phrases (latines) : seul son RTF peut être comparé de façon indicative.
+- Les mesures Windows de SpeechT5 (trois voix) sont retirées de l'article. Les mesures Colab de SpeechT5 fine-tuné (voix 6, 20 phrases latines) sont présentées à part : RTF médian 1,226 ; RTF moyen 1,595 ; latence médiane 2,229 s ; RAM médiane 1 748,24 MiB ; RAM maximale 1 786,37 MiB. Source : captures dans `models/speecht5-darija/` (graphiques RTF, latence et RAM par phrase, et tableau de synthèse). Ne pas les comparer directement aux mesures Windows.
 - Le README du projet donne d'autres ordres de grandeur (DarijaTTS ~10x, Model A ~11x, Habibi ~40x) : ils ne sont pas reproduits à l'identique, et l'article le signale.
 
 ### 11.4 Mesures complémentaires MMS
@@ -394,7 +404,7 @@ L'axe des abscisses est fixé à 1,2 × la valeur maximale, avec une assertion :
 - Sur un clone sans le dossier `models/` : **31 réussis, 2 fichiers en erreur à l'import** (`test_build_final_v4.py`, `test_zero_shot_gui.py`). Cause : `tools/tts_test_gui.py` et `scripts/build_final_v4.py` lisent `models/mms-tts-ara/vocab.json` à l'import. Une version tolérante à cette absence existe dans l'historique de `master` (commit `8256ea0`) ; elle n'a pas été reprise, car le projet local est la référence.
 - Le test `test_prepare_colab_dataset.py` utilise un jeu synthétique (quatre WAV 16 kHz générés), sans dépendre des données de la sauvegarde.
 
-**Tests de génération (hors pytest) :** 21 générations du benchmark + 30 générations MMS complémentaires = **51 générations, 0 échec**. Ce taux ne vaut que pour les phrases testées.
+**Tests de génération (hors pytest) :** 21 générations du benchmark (12 du protocole Windows actuel, 9 SpeechT5 historiques) + 30 générations MMS complémentaires = **51 générations, 0 échec**. Ce taux ne vaut que pour les phrases testées. Les vingt phrases SpeechT5 évaluées sur Google Colab ne sont pas incluses dans ce total.
 
 ---
 
@@ -458,7 +468,7 @@ Audit demandé : vérifier chaque chiffre dans son fichier source, corriger les 
 - Une erreur de nature (modèle A présenté comme entraîné sur le corpus de phase 1) corrigée.
 
 **Éléments non résolus :**
-- Données d'entraînement de SpeechT5.
+- Droits sur DODa Audio pour le fine-tuning de SpeechT5 ; notebook `Darija_TTS_v3` introuvable dans les branches (conflit de paramètres avec `Darija_TTS.ipynb`).
 - Disponibilité locale de `darija_v2`.
 - Licences DVOICE (Zenodo non vérifié), Tachelhiyt (LICENSE_UNCLEAR), DODa, scratch tier.
 - Auteurs de huit références non vérifiés en ligne.
@@ -482,7 +492,7 @@ Audit demandé : vérifier chaque chiffre dans son fichier source, corriger les 
 4. Synchronisation, branche `sync/lab-final-2026-12-06` :
    - suppression de 117 fichiers présents sur `master` mais absents du projet local : ancien pipeline (`src/`, scripts numérotés et `v2_*`, tests, configurations, rapports, splits). Leur contenu reste dans l'historique ;
    - copie du projet local validé : nouveau `README.md`, `DATA_LICENSE_AND_CONSENT.md`, `RAPPORT_PROJET.md`, `.gitignore` fusionné.
-   - fichiers conservés pour la licence et la provenance : `LICENSE`, `configs/sources.yaml`, `configs/licenses_verified.yaml`, `outputs/tts_v2/NOTICE.md`, `outputs/tts_v2/dataset_version.json`, `data/processed/tts_final_v2/NOTICE.md`, `docs/dataset_acquisition.md`, `docs/recording_protocol.md`.
+   - fichiers conservés pour la licence et la provenance : `configs/sources.yaml`, `configs/licenses_verified.yaml`, `outputs/tts_v2/NOTICE.md`, `outputs/tts_v2/dataset_version.json` (copies restaurées depuis `D:\darija-tts`, SHA-256 vérifiés le 2026-12-07) ; `data/processed/tts_final_v2/NOTICE.md` (présent). Absents du dossier du projet : `LICENSE`, `docs/dataset_acquisition.md`, `docs/recording_protocol.md`. Vérification des licences **incomplète** : toutes les sources sont `pending` dans `licenses_verified.yaml`.
 5. Aucun `git push --force`, aucune réécriture d'historique, aucune fusion automatique.
 6. Sauvegarde : bundle Git de `master` avant synchronisation (état `b97a1d6`), vérifié avec `git bundle verify`.
 
@@ -525,7 +535,7 @@ Audit demandé : vérifier chaque chiffre dans son fichier source, corriger les 
 
 ### 15bis.3 Tests (`tests/`)
 
-Huit fichiers pytest, 44 tests au total, tous réussis (voir section 12).
+Huit fichiers pytest, 43 tests au total, tous réussis (voir section 12). Le 6 décembre, 44 tests étaient réussis ; le test de refus de l'alphabet arabe pour SpeechT5 a été retiré avec l'entrée SpeechT5 de l'interface principale.
 
 ### 15bis.4 Configurations (`configs/`)
 
@@ -584,7 +594,7 @@ Huit fichiers pytest, 44 tests au total, tous réussis (voir section 12).
 | 3 | Compilation LaTeX | Compilation non faite dans l'environnement de travail. À faire sur Overleaf (pdfLaTeX) | Utilisateur |
 | 4 | Liste des auteurs MMS | Vérifier sur le PDF JMLR | Auteurs |
 | 5 | Emails et affiliation des auteurs | Retirés de la version publique (`[to be confirmed]`). Chaque auteur confirme ses coordonnées | Auteurs |
-| 6 | Données d'entraînement SpeechT5 | Non documentées ; à retrouver ou à déclarer inconnues | Équipe |
+| 6 | Données d'entraînement SpeechT5 | DODa Audio selon la fiche technique ; notebook à ajouter au dépôt pour vérification ; droits à confirmer | Équipe |
 | 7 | Jeu `darija_v2` | Présence et provenance non vérifiées dans ce projet | Équipe |
 | 8 | Licences DVOICE et `anassdabaghi/tts_darija` | Conflits non résolus (voir `DATA_LICENSE_AND_CONSENT.md`) | Équipe |
 | 9 | Évaluation perceptuelle (MOS) | Panel d'auditeurs natifs à organiser | Équipe |

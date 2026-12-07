@@ -2,7 +2,7 @@
 
 Local lab to collect Darija speech data, test several zero-shot and fine-tuned TTS models on a CPU-only Windows PC, and compare them in one web interface.
 
-**Status (verified on this PC):** 44 tests pass (`python -m pytest -q tests`). The interface runs at `http://127.0.0.1:7860`. Output quality is **not** judged by code: each model must be listened to.
+**Status (verified on this PC):** 43 tests pass (`python -m pytest -q tests`). The interface runs at `http://127.0.0.1:7860`. Output quality is **not** judged by code: each model must be listened to.
 
 ## Layout
 
@@ -25,12 +25,12 @@ outputs/reports/           execution log and licence audit of the data work
 |---|---|---|---|---|
 | MMS Arabic, zero-shot | `facebook/mms-tts-ara` (VITS, CC-BY-NC-4.0) | this venv, CPU | Arabic script | fastest of the set |
 | DarijaTTS 500M | `KandirResearch/DarijaTTS-v0.1-500M` (Apache-2.0) | `envs\darijatts`, bfloat16 | Arabic script | about 20x slower than MMS on CPU (median latency 30 s vs 1.4 s) |
-| SpeechT5 fine-tuned, voice 1 / 2 / 3 | SpeechT5 fine-tuned by us to step 4001 (`models\speecht5-darija`) | `envs\darijatts`, CPU | Latin-letter Darija (e.g. `salam, kifach nta?`) | one model, three speaker embeddings from `voices.npz`; dropout is active at inference, so the same text can give different audio |
+
 | Model A, from scratch | VITS trained from scratch by us (checkpoint 6000, `models\model-a-vits-scratch`) | Coqui env `~\envs\coqui`, CPU | Arabic script only | fixed speaker `anass_KdVL3URhLqw`; about 7x slower than real time (real-time factor 7.1) because the 1 GB checkpoint reloads on each request |
 | Habibi-TTS MAR | `SWivid` F5-TTS based, Moroccan Darija | `envs\habibi`, CPU | Arabic script | about 40x slower than real time; needs about 3 GB free RAM, otherwise it crashes |
 | Habibi-TTS DODA, Golha | not installed (6 GB and ~2 GB base models) | — | — | listed, refused with a message |
 
-Limits shown to the user: 300 characters per request. Model A and SpeechT5 do not handle the other script; the interface refuses such input with a message.
+Limits shown to the user: 300 characters per request. Model A does not handle Latin-script input; the interface refuses such input with a message. SpeechT5 fine-tuned (voice 6) is not in this menu: its Flask demonstration app is in the `app` branch of the GitHub repository (code read, not executed here; no weights or screenshot in that branch).
 
 ## Run
 
@@ -42,7 +42,7 @@ From the project folder (the environments sit next to it, in `..\envs`):
 
 Then open `http://127.0.0.1:7860`. Model A needs the Coqui environment (`~\envs\coqui`, with `coqui-tts==0.27.3`, `transformers==4.45.2`, CPU torch 2.4.1). Habibi needs `envs\habibi` (torch below 2.9, `habibi-tts==0.1.3`). If an environment is missing, the interface says which one.
 
-Tests: `python -m pytest -q tests` (main Python 3.10 with pytest). With the local `models/` folder: 44 pass. On a fresh clone without `models/`: 31 pass and 2 files fail at import (`tests/test_build_final_v4.py`, `tests/test_zero_shot_gui.py`), because the code reads `models/mms-tts-ara/vocab.json` when it is imported. This is a known issue; see `RAPPORT_PROJET.md`, section 17.
+Tests: `python -m pytest -q tests` (main Python 3.10 with pytest). With the local `models/` folder: 43 pass. On a fresh clone without `models/`: 31 pass and 2 files fail at import (`tests/test_build_final_v4.py`, `tests/test_zero_shot_gui.py`), because the code reads `models/mms-tts-ara/vocab.json` when it is imported. This is a known issue; see `RAPPORT_PROJET.md`, section 17.
 
 ## Data pipeline
 

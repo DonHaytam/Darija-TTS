@@ -1,0 +1,83 @@
+{
+  "model": "models/mms-tts-ara",
+  "device": "cpu",
+  "threads": 4,
+  "n": 10,
+  "seed": 13,
+  "sampling_rate": 16000,
+  "rtf_median": 0.224,
+  "rtf_mean": 0.224,
+  "latency_median_s": 0.885,
+  "items": [
+    {
+      "recording_id": "anass_tts_darija-darija-011551",
+      "text": "وعلى طول العام وهذاشي بطبيعه الحال كياثر",
+      "audio_s": 6.032,
+      "latency_s": 1.466,
+      "rtf": 0.243
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-013042",
+      "text": "ساعدتك والا كان النجاح ديالك هو في",
+      "audio_s": 5.12,
+      "latency_s": 1.078,
+      "rtf": 0.211
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-029745",
+      "text": "ليكسبيريونس يعني انت مثلا واحد خدام في",
+      "audio_s": 5.248,
+      "latency_s": 1.024,
+      "rtf": 0.195
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-029716",
+      "text": "رخصه",
+      "audio_s": 1.088,
+      "latency_s": 0.265,
+      "rtf": 0.243
+    },
+    {
+      "recording_id": "darija_stt_mix-darija-010139",
+      "text": "لا بتعامل عادي",
+      "audio_s": 2.304,
+      "latency_s": 0.516,
+      "rtf": 0.224
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-008146",
+      "text": "لان كان فيها واحد النوع ديال الشبه",
+      "audio_s": 4.304,
+      "latency_s": 0.788,
+      "rtf": 0.183
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-028283",
+      "text": "ا عجبهم داكشي دوك ليستراتيجي بداو",
+      "audio_s": 4.176,
+      "latency_s": 0.861,
+      "rtf": 0.206
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-010157",
+      "text": "الى اخره الى اخره",
+      "audio_s": 2.352,
+      "latency_s": 0.542,
+      "rtf": 0.23
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-028800",
+      "text": "نقدر نجلس نبقى نتصور كيعجبني الكونتنت",
+      "audio_s": 5.792,
+      "latency_s": 1.719,
+      "rtf": 0.297
+    },
+    {
+      "recording_id": "anass_tts_darija-darija-006229",
+      "text": "القضايا للدوله طرف فيهم يعني فيهم",
+      "audio_s": 4.272,
+      "latency_s": 0.885,
+      "rtf": 0.207
+    }
+  ]
+}

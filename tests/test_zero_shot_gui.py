@@ -38,12 +38,6 @@ def test_speecht5_normalizer_matches_the_model_probes():
     assert G.speecht5_normalize("salam, kifach nta? labas 3lik?") == "salam, kifach nta? labas aalik?"
 
 
-def test_speecht5_refuses_arabic_script():
-    import pytest
-    with pytest.raises(ValueError, match="Latin-script"):
-        G.synthesize("مرحبا", "speecht5-voix2")
-
-
 def test_habibi_without_its_environment_is_refused(monkeypatch):
     import pytest
     monkeypatch.setattr(G, "HABIBI_CLI", G.ROOT / "missing" / "habibi-tts_infer-cli.exe")
